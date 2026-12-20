@@ -38,7 +38,7 @@ src/
     eta.ts             shipping time text, the longest one in the order
     totals.ts          the sum, its label and note
     status.ts          labels, steps, the next step, the page title
-  features/            OrderHeader, NextAction, ProgressSteps, Totals, Payer, Positions, DemoSwitcher
+  features/            OrderHeader, NextAction, ProgressSteps, Totals, Buyer, Positions, DemoSwitcher
   components/          Badge, ButtonLink, Panel, Icon
   styles/              tokens.css, base.css
 e2e/                   Playwright tests

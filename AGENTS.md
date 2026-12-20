@@ -37,7 +37,7 @@ docs/          STATUSES, ARCHITECTURE, DESIGN, DECISIONS, DEPLOY, BACKEND
 
 ## Rules
 
-1. **Data comes only from `order.json`.** Never invent or round prices, quantities, names, shipping times or payer
+1. **Data comes only from `order.json`.** Never invent or round prices, quantities, names, shipping times or buyer
    details. Demo states change statuses only.
 2. **Money is whole kopecks** until it is printed with `formatMoney`.
 3. **An unmatched item is never `0 ₽` or an error.**

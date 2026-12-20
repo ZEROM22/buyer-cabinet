@@ -9,17 +9,20 @@ do I need to act, is the match right, what is the sum, and where is the invoice.
 This is a working screen, not a landing page. It should feel like a well-made order page: a clear grid, dense but
 readable tables and standard controls. The character comes from type, colour and one signature detail.
 
-## Signature detail: the pipe bend
+## Signature detail: the matching bar
 
-Each item shows the buyer's wording (small and grey) and the matched product under it, joined by a thin line that
-bends into the product name. The line is one CSS pseudo-element with a left and bottom border and a rounded corner.
-It reads as "this became that", and it is also, literally, a pipe bend.
+The stages block has a bar with one segment per item: matched ones are solid, and pending ones are hatched. It shows
+progress at a glance, for 10 items or 100.
 
-For an item that is still being matched, the line is lighter, and the product line says «Подбираем товар» with a
-clock icon.
+Each item shows the matched product first and the buyer's wording under it, small and grey («В заявке: …»). An item
+still being matched shows «Идёт подбор товара» with a clock icon in place of the product.
 
-The matching bar in the stages block continues the idea. It has one segment per item: matched ones are solid, and
-pending ones are hatched.
+## Alignment
+
+- Table cells line up on the baseline of their first line, so numbers sit level with the product name even though
+  the fonts differ in size.
+- Table columns have fixed widths, so they do not move when the filter changes the rows.
+- On desktop the last panel of each column stretches, so both columns end on one line.
 
 ## Colour
 
@@ -80,14 +83,14 @@ Desktop (1024 px and wider)
 └─────────────────────────────────────────────────────────────────┘
 ┌──────────── main ────────────────┐ ┌──────── aside ───────────┐
 │ Next step (tinted when paying)   │ │ Sum, payment, invoice    │
-│ Stages and the matching bar      │ │ Payer                    │
+│ Stages and the matching bar      │ │ Buyer                    │
 └──────────────────────────────────┘ └──────────────────────────┘
 ┌────────────────────────── items table ──────────────────────────┐
 └─────────────────────────────────────────────────────────────────┘
 ```
 
 - **Phone:** one column ordered by importance. It goes header, next step with a full-width button, sum, stages,
-  item cards, payer.
+  item cards, buyer.
 - **Tablet (768–959 px):** one column with cards. The table starts at 960 px; below that, the name column is too
   narrow.
 
@@ -96,7 +99,7 @@ Desktop (1024 px and wider)
 1. Action first, then status, then details.
 2. Long product names wrap in full and are never cut.
 3. Numbers align right, use digits of equal width and keep «₽» on the same line.
-4. Sample data is marked once, quietly: next to the invoice and under the payer.
+4. The page looks like a real portal: no notes about sample data. The README says the data is made up.
 5. One main button. While payment is due it sits in the next-step block. The sum panel always has the same download
    as an outlined button, so the invoice can be reached in every state.
 

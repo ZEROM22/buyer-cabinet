@@ -9,7 +9,7 @@ Statuses and their reasons are in `docs/STATUSES.md`. This skill has the rules t
 
 ## Data
 
-- `order.json` is the only source of names, quantities, prices, shipping times and payer details. Nothing is made up
+- `order.json` is the only source of names, quantities, prices, shipping times and buyer details. Nothing is made up
   or rounded.
 - `parseOrder` checks the file. If you add a field, check it there too.
 - A demo state (`data/scenarios.ts`) changes statuses only: stage, payment, which items are matched and whether the
@@ -26,9 +26,10 @@ Statuses and their reasons are in `docs/STATUSES.md`. This skill has the rules t
 ## The unmatched item
 
 - Never `0 ₽`, `NaN`, an empty cell or red.
-- In place of the product: «Подбираем товар» with a clock icon.
-- In place of the price: «Не входит в счёт» after invoicing, «Цена после подбора» before.
-- The sum's note names the item and says the order total may grow.
+- In place of the product: «Идёт подбор товара» with a clock icon.
+- In place of the price: «Не входит в счёт» after invoicing, «Цена уточняется» before.
+- The line under the sum lists the items left out with `formatItemIds`: «№ 10», «№ 2, 5, 7–10», or a count for
+  long lists. Never name one item in a sentence: the text must work for any order.
 
 ## Statuses
 

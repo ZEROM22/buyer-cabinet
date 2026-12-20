@@ -45,14 +45,15 @@ dates, phone numbers or a "Pay online" button.
 
 ## 9. The first block's heading is the answer
 
-The heading says what to do («Оплатите счёт № DEMO-853933») or what is happening («Подбираем товары»). A label such
-as "What we need from you" above it would add a line and say nothing new.
+The heading says what to do («Оплатите счёт № DEMO-853933») or what is happening («Идёт подбор товаров»). A label
+such as "What we need from you" above it would add a line and say nothing new.
 
-## 10. The buyer's wording is shown above the matched product
+## 10. The buyer's wording is shown under the matched product
 
-The supplier often names a product differently from the buyer. Each item shows «В заявке: …» in small grey text and
-the product under it, joined by a line. Column headers such as "You asked / We offer" were not chosen because they
-read like chat. «В заявке» is the term used in procurement.
+The supplier often names a product differently from the buyer. Each item shows the product first and «В заявке: …»
+under it in small grey text. Column headers such as "You asked / We offer" were not chosen because they read like
+chat. «В заявке» is the term used in procurement. An earlier version put the wording on top with a connecting line;
+it pushed the product name off the baseline of the other columns.
 
 ## 11. A table and a separate card list
 
@@ -76,3 +77,20 @@ opens without sign-in, and the PDF downloads.
 Golos Text has good Cyrillic, the «₽» sign and digits of equal width. The accent is the orange of outdoor sewer
 pipes, and only the pay button and the pay block use it. The first orange, `#D4561C`, failed the contrast check
 with white text (4.08:1), so it was darkened to `#C24E18`. Details are in [DESIGN.md](DESIGN.md).
+
+## 15. Items left out of the sum are listed by number, not by name
+
+A sentence such as «Позиция 10 (Тройник…) ещё в подборе, её выставим отдельным счётом» works for one item and breaks
+for fifty. The sum shows one line built from the data: «Без учёта позиций в подборе: № 10», ranges for runs, and a
+count for long lists. A filter above the items shows exactly which ones they are.
+
+## 16. Impersonal, neutral text
+
+Text describes the order, not the supplier's team: «Сборка начнётся после оплаты», «Счёт придёт на …», not
+«Сборку начнём», «Пришлём». It reads the same whoever is behind the order, as in a real portal. The section with the
+company details is «Покупатель», the term on Russian invoices, not «Плательщик».
+
+## 17. The demo strip stays on top
+
+The strip is sticky, so states can be switched from anywhere on the page. On phones it is one low row that scrolls
+sideways.

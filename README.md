@@ -22,19 +22,22 @@ The UI is in Russian. All data is made up, and the invoice is a sample.
 The page answers the buyer's questions in the order they ask them.
 
 1. **Do I need to do anything?** The first block says it in its heading: «Оплатите счёт № DEMO-853933», or
-   what the supplier is doing now, such as «Подбираем товары». When payment is due, the block has the main button,
+   what is happening now, such as «Идёт подбор товаров». When payment is due, the block has the main button,
    «Скачать счёт (PDF)».
 2. **Where is my order?** The header shows two badges, one for the order stage and one for payment. Below, five
    steps show what is done and what comes next, and a bar shows how many items are matched.
-3. **How much?** The sum covers matched items only. The note under it says which item is missing and that the sum
-   can still grow.
-4. **What exactly?** Each item shows the buyer's wording («В заявке: …») and the matched product under it, joined
-   by a line. It also shows the SKU, quantity, price, line total and shipping time. Wide screens show a table, and
-   phones show cards.
-5. **Who pays?** The payer's company details.
+3. **How much?** The sum covers matched items only. A line under it lists the items left out («№ 10», «№ 2, 5,
+   7–10») or, for a long list, counts them («50 из 100»). «Показать» filters the item list down to them.
+4. **What exactly?** Each item shows the matched product with its SKU, and the buyer's wording under it
+   («В заявке: …»). It also shows the quantity, price, line total and shipping time. A filter switches between all,
+   matched and pending items. Wide screens show a table, and phones show cards.
+5. **Who is the buyer?** The company details.
 
-One item is still being matched. It says «Подбираем товар» and «Не входит в счёт», so it never looks free (0 ₽) or
-broken.
+The demo strip at the top stays on screen while the page scrolls.
+
+An item still being matched says «Идёт подбор товара» and «Не входит в счёт», so it never looks free (0 ₽) or
+broken. No text is written for this particular order: every sentence is built from the data, so the page works the
+same for 1 item or 100.
 
 ## Statuses
 
@@ -73,7 +76,7 @@ More decisions: [docs/DECISIONS.md](docs/DECISIONS.md).
 src/
   data/        order.json, types, the parser that checks it, demo states
   domain/      plain functions: money, plurals, shipping time, totals, statuses
-  features/    page sections: header, next step, stages, sum, payer, items, demo strip
+  features/    page sections: header, next step, stages, sum, buyer, items, demo strip
   components/  small shared parts: Badge, ButtonLink, Panel, Icon
   styles/      design tokens and base styles
 e2e/           browser tests
@@ -185,7 +188,7 @@ How to run it on a server in Docker behind Caddy: [docs/DEPLOY.md](docs/DEPLOY.m
 - No sign-in. The page reads one order from a JSON file, and the API serves it without access checks.
 - The states come from one data file. The data has no stage dates, contacts or tracking, and the page does not
   make them up.
-- Item 10 stays unmatched in every state. Its separate invoice is described but not shown.
+- Item 10 stays unmatched in every state.
 - One sample PDF serves as the invoice in every state.
 - No online payment: the invoice is paid by bank transfer.
 - Russian UI only, light theme only.

@@ -50,7 +50,7 @@ There is no "checking payment" status. The supplier only learns about a transfer
 | Code | The buyer sees |
 |---|---|
 | `matched` | The product, SKU, price, line total and shipping time |
-| `pending` | «Подбираем товар», and no price |
+| `pending` | «Идёт подбор товара», and no price |
 
 ## Transitions
 
@@ -69,22 +69,23 @@ received → matching → invoiced → assembling → shipped
 
 | State | Heading | Text |
 |---|---|---|
-| `received` | Заявка принята | We will match the items and email the invoice |
-| `matching` | Подбираем товары | We will email the invoice when matching ends |
-| `invoiced`, awaiting | Оплатите счёт № DEMO-853933 | The amount, the main download button, the bank transfer time |
-| `invoiced`, paid | Оплата получена | Not a demo state: payment moves the order to assembly |
-| `assembling` | Собираем заказ | The longest shipping time among the items: 5–7 business days |
-| `shipped` | Заказ отгружен | Handed to delivery |
+| `received` | Заявка принята | «Счёт придёт на {email} после подбора товаров.» |
+| `matching` | Идёт подбор товаров | «Счёт придёт на {email} после подбора.» |
+| `invoiced`, awaiting | Оплатите счёт № {number} | The amount, «за 9 из 10 позиций» if some are left out, the bank transfer time |
+| `invoiced`, paid | Оплата получена | Not a demo state: «Заказ передан в сборку.» |
+| `assembling` | Идёт сборка заказа | «Срок отгрузки: …», the longest shipping time among the items |
+| `shipped` | Заказ отгружен | «Заказ передан в доставку.» |
 
-While payment is awaited and an item is still being matched, the block adds a note. It says that the item is not in
-this invoice, that it will come in a separate invoice and that the buyer should not pay for it now.
+All text is built from the data. Nothing names a particular item, so it reads the same for any order.
 
 ## The sum and the unmatched item
 
 - The sum covers matched items only: **131 786 ₽ for 9 of 10 items**.
-- The note under it names the missing item and says the order total can still grow.
+- The line under it lists the items left out: «Без учёта позиций в подборе: № 10». Three or more numbers in a row
+  become a range («№ 7–10»). More than five groups become a count («50 из 100»), so a long list never floods the
+  page. «Показать» filters the item list down to those items.
 - The unmatched item never shows «0 ₽», a bare dash or red. Its quantity is shown, because the buyer asked for it.
-  Its price reads «Не входит в счёт» after invoicing and «Цена после подбора» before.
+  Its price reads «Не входит в счёт» after invoicing and «Цена уточняется» before.
 - Before the invoice the sum is called «Предварительная сумма», because prices are fixed only in the invoice.
 
 ## Demo states

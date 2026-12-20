@@ -9,7 +9,7 @@ description: A final check before sharing the project or calling a larger change
 
 | Check | Where |
 |---|---|
-| Order number and payer details | Header, «Плательщик» |
+| Order number and buyer details | Header, «Покупатель» |
 | What happens now, what is done, what is next, whether the buyer must act | First block, «Этапы» |
 | Processing and payment shown apart | Two badges; payment in the sum panel |
 | Five states, each with its own link | Demo strip, `?state=` |

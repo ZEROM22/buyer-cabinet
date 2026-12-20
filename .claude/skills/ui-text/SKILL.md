@@ -6,8 +6,8 @@ description: How to write the Russian text on the page, including statuses, the 
 # UI text (Russian)
 
 The reader is a buyer or an accountant at the buying company. They read quickly, often on a phone, and do not know
-the supplier's systems. The tone is that of a real supplier's portal: polite, official and short. Address the reader
-as «вы».
+the supplier's systems. The tone is that of a real supplier's portal: neutral, official and short. Address the reader
+as «вы» only when they must act («Оплатите счёт»); otherwise describe the order.
 
 ## Words
 
@@ -18,7 +18,8 @@ One thing, one word, everywhere:
 | заявка (before payment), заказ (after) | ордер, запрос |
 | позиция | строка, SKU |
 | В заявке: … (the buyer's wording) | Вы просили, исходная номенклатура |
-| подбор, в подборе, Подбираем товар | не обработано, ошибка, нет в наличии |
+| подбор, в подборе, Идёт подбор товара | не обработано, ошибка, нет в наличии |
+| Покупатель (company details) | Плательщик, Клиент |
 | счёт | инвойс |
 | сумма счёта | итог, total |
 | срок отгрузки | ETA |
@@ -31,21 +32,21 @@ Status labels match `src/domain/status.ts` exactly. A button and any text that m
 
 1. **Point first.** Say what to do or what happened, then the details.
 2. **Short.** Remove every word that does not change the meaning. Write one idea per sentence, under 20 words.
-3. **Concrete.** Use numbers, the invoice number and the item: «Позиция 10 (Тройник DN160/110 45°, 4 шт.)», not
-   «некоторые позиции».
-4. **Active voice, the supplier acts:** «Выставим отдельным счётом», not «будет выставлен».
-5. **Invent nothing.** Shipping times, dates and contacts come only from the data.
-6. **Plain uncertainty.** «Общая сумма заявки может вырасти», without «как правило» or «возможно, в некоторых
-   случаях».
+3. **Concrete.** Use numbers and the invoice number: «№ 7–10», «9 из 10 позиций», not «некоторые позиции».
+4. **Impersonal, about the order:** «Сборка начнётся после оплаты», «Счёт придёт на …», not «Сборку начнём»,
+   «Пришлём».
+5. **Built from data, for any order.** Never write a sentence for one item or one order. Lists of items must stay
+   short for 1 item and for 50: numbers with ranges, then a count.
+6. **Invent nothing.** Shipping times, dates and contacts come only from the data.
+7. **No notes about demo or sample data** on the page. The README says it.
 
 ## By kind
 
 - **Button:** a verb and an object, up to three words.
-- **Heading of the next step:** the answer itself. «Оплатите счёт № …» when the buyer must act, and what the
-  supplier is doing otherwise («Подбираем товары»).
-- **Note under the sum:** what is in it, what is not and why.
+- **Heading of the next step:** the answer itself. «Оплатите счёт № …» when the buyer must act, and what is
+  happening otherwise («Идёт подбор товаров»).
+- **Line under the sum:** which items it leaves out: «Без учёта позиций в подборе: № 10».
 - **Empty state:** when it will appear: «Счёт появится после подбора товаров.», not «Нет данных».
-- **Sample data note:** one quiet sentence: «Демонстрационный счёт, не для оплаты.»
 
 ## Remove
 
