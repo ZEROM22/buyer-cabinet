@@ -1,0 +1,29 @@
+.heading {
+  font-size: var(--text-l);
+  line-height: var(--leading-l);
+  margin-bottom: var(--space-4);
+}
+
+.list {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--space-2) var(--space-4);
+  font-size: var(--text-s);
+  line-height: var(--leading-s);
+}
+
+.list dt {
+  color: var(--text-muted);
+}
+
+.list dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.note {
+  margin-top: var(--space-4);
+  color: var(--text-muted);
+  font-size: var(--text-s);
+  line-height: var(--leading-s);
+}

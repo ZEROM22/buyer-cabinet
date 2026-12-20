@@ -1,0 +1,88 @@
+.skip {
+  position: absolute;
+  left: var(--space-4);
+  top: var(--space-2);
+  z-index: 10;
+  padding: var(--space-2) var(--space-4);
+  background: var(--surface);
+  border-radius: var(--radius-control);
+  transform: translateY(-200%);
+}
+
+.skip:focus-visible {
+  transform: none;
+}
+
+.page {
+  max-width: var(--content-max);
+  margin-inline: auto;
+  padding: var(--gutter);
+  display: grid;
+  gap: var(--gutter);
+}
+
+.page:focus {
+  outline: none;
+}
+
+/* Phone: one column ordered by importance — action, total, progress, items, payer. */
+.primary,
+.aside {
+  display: contents;
+}
+
+.action {
+  order: 1;
+}
+
+.totals {
+  order: 2;
+}
+
+.progress {
+  order: 3;
+}
+
+.positions {
+  order: 4;
+}
+
+.payer {
+  order: 5;
+}
+
+.action,
+.totals,
+.progress,
+.positions,
+.payer {
+  min-width: 0;
+}
+
+/* Desktop: main column + aside on top, items full width below. */
+@media (min-width: 1024px) {
+  .page {
+    grid-template-columns: minmax(0, 1fr) var(--aside-width);
+    align-items: start;
+  }
+
+  .primary,
+  .aside {
+    display: grid;
+    gap: var(--gutter);
+    min-width: 0;
+  }
+
+  .positions {
+    grid-column: 1 / -1;
+  }
+}
+
+.footer {
+  max-width: var(--content-max);
+  margin-inline: auto;
+  padding: var(--space-2) var(--gutter) var(--space-12);
+  color: var(--text-muted);
+  font-size: var(--text-s);
+  line-height: var(--leading-s);
+}
