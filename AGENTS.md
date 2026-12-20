@@ -5,7 +5,9 @@ A customer portal page for one B2B order: stages, matched items, the sum and the
 ## Stack
 
 Vite, React 19, TypeScript (strict), CSS Modules with CSS variables, Vitest with Testing Library, Playwright with
-axe-core, oxlint. Hosted on GitHub Pages. A small FastAPI app in `backend/` serves the same order. The UI is Russian. Code, comments, docs and commits are in simple English.
+axe-core, oxlint. Hosted on GitHub Pages in two versions: with the bundled `order.json`, and with the order loaded
+from the FastAPI app in `backend/` (`VITE_API_URL`). The UI is Russian. Code, comments, docs and commits are in
+simple English.
 
 ## Commands
 
@@ -37,7 +39,7 @@ docs/          STATUSES, ARCHITECTURE, DESIGN, DECISIONS, DEPLOY, BACKEND
 
 ## Rules
 
-1. **Data comes only from `order.json`.** Never invent or round prices, quantities, names, shipping times or buyer
+1. **Data comes only from `order.json`** (directly or through the API, which reads the same file). Never invent or round prices, quantities, names, shipping times or buyer
    details. Demo states change statuses only.
 2. **Money is whole kopecks** until it is printed with `formatMoney`.
 3. **An unmatched item is never `0 ₽` or an error.**

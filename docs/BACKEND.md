@@ -29,8 +29,9 @@ python -m venv .venv
 .venv\Scripts\uvicorn app.main:app --reload --port 8010   # http://localhost:8010/docs
 ```
 
-The page still reads static JSON and does not call the API: GitHub Pages needs no server, and the demo should not
-depend on one. Deploying the API to a server is described in [DEPLOY.md](DEPLOY.md).
+The page uses the API in its second version, `/buyer-cabinet/with-api/`, built with `VITE_API_URL`. The default
+version keeps reading the bundled JSON, so the demo still works if the server is down. Deploying the API to a
+server is described in [DEPLOY.md](DEPLOY.md).
 
 ## A full backend: possible design
 

@@ -9,8 +9,9 @@ Full steps are in `docs/DEPLOY.md`.
 
 ## GitHub Pages
 
-- `.github/workflows/deploy.yml` has three jobs: build, deploy and verify-live. Do not drop verify-live: it is the
-  only check of the real host.
+- `.github/workflows/deploy.yml` has four jobs: build, backend, deploy and verify-live. Do not drop verify-live: it
+  is the only check of the real hosts. It tests both versions: `/buyer-cabinet/` and `/buyer-cabinet/with-api/`.
+- The API version is a second Vite build with `VITE_API_URL`, put into `dist/with-api/`.
 - The base path comes from `VITE_BASE` and defaults to `/buyer-cabinet/`. Static files such as the PDF are linked
   through `import.meta.env.BASE_URL`, never from the root.
 - After a deploy, check `gh run view` and open the live URL.

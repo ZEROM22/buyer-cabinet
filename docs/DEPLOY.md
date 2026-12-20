@@ -12,10 +12,12 @@ the build job only.
 1. **build:**
    - `npm ci`, lint, unit tests;
    - browser tests, which also build `dist/`;
+   - a second build with `VITE_API_URL` into `dist/with-api/`;
    - upload `dist/` for Pages.
-2. **deploy:** `actions/deploy-pages`.
-3. **verify-live:** the same browser tests against the published URL. Each test starts a clean browser with no
-   cookies, so it sees the site as a new visitor does.
+2. **backend:** pytest for the API.
+3. **deploy:** `actions/deploy-pages`, once both jobs pass.
+4. **verify-live:** the same browser tests against both published versions. Each test starts a clean browser with
+   no cookies, so it sees the site as a new visitor does. The API version also checks that the server is up.
 
 One-time setup: Settings → Pages → Source → **GitHub Actions**. With the CLI:
 `gh api -X POST repos/{owner}/{repo}/pages -f build_type=workflow`.

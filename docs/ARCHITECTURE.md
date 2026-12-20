@@ -1,13 +1,20 @@
 # Architecture
 
-A static single-page app. The page needs no server: the data is a JSON file bundled into the build, and the invoice
-is a PDF in `public/`. A separate FastAPI app in `backend/` serves the same data over an API (see
-[BACKEND.md](BACKEND.md)).
+A single-page app built in two versions:
+
+- **static** (default): the data is a JSON file bundled into the build, and the invoice is a PDF in `public/`. No
+  server is needed;
+- **with the API** (`VITE_API_URL` set at build time): the page loads the order for each demo state and the invoice
+  from the FastAPI app in `backend/` (see [BACKEND.md](BACKEND.md)).
+
+Both versions share all components and domain functions; only `data/useOrder.ts` and the invoice link differ.
 
 ## Data flow
 
 ```
-order.json → parseOrder → getOrder(state) → domain/* → features/* → components/*
+order.json → parseOrder → getOrder(state) ┐
+                                           ├→ useOrder → domain/* → features/* → components/*
+API → fetchOrder → parseApiOrder ──────────┘
 ```
 
 1. `data/parseOrder.ts` checks `order.json` and returns typed data. It throws if:
@@ -16,6 +23,9 @@ order.json → parseOrder → getOrder(state) → domain/* → features/* → co
    - an unmatched item has a price;
    - two items share an id.
 2. `data/scenarios.ts` builds the order for a demo state. It changes statuses only.
+   With the API, `data/api.ts` fetches that order instead and `parseApiOrder` checks it with the same item rules.
+   `data/useOrder.ts` picks the source, keeps the previous order on screen while the next one loads and reports
+   errors; `App.tsx` shows «Загрузка заявки…» or «Не удалось загрузить заявку.» with «Повторить».
 3. `domain/` holds plain functions with no React. They turn the order into what the page shows: labels, the sum and
    its note, the steps and the next step. All business rules live here, and unit tests cover them.
 4. `features/` are the page sections. They show what `domain/` returns and compute nothing themselves.
@@ -31,7 +41,9 @@ src/
     types.ts           Stage, Payment, OrderItem (matched | pending), Order
     parseOrder.ts      checks order.json
     scenarios.ts       demo states, getOrder(state)
-    assets.ts          invoice link built from Vite's BASE_URL
+    api.ts             the API address and fetchOrder
+    useOrder.ts        the order for a state, from the API or order.json
+    assets.ts          invoice link: the API, or a static file under Vite's BASE_URL
   domain/
     money.ts           formatMoney: whole kopecks → "131 786 ₽"
     plural.ts          Russian plural forms
