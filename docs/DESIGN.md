@@ -21,8 +21,17 @@ still being matched shows «Идёт подбор товара» with a clock ic
 
 - Table cells line up on the baseline of their first line, so numbers sit level with the product name even though
   the fonts differ in size.
-- Table columns have fixed widths, so they do not move when the filter changes the rows.
+- Table columns have fixed widths, so they do not move when the filter changes the rows. The sum column fits
+  «999 999 999,99 ₽» in bold.
+- The table header sticks under the demo strip, so a long list keeps its column names in view.
 - On desktop the last panel of each column stretches, so both columns end on one line.
+
+## Long orders
+
+- The matching bar has a segment per item up to 30 items. Longer orders get one continuous bar: 100 segments would
+  look like a barcode.
+- Items left out of the sum are listed by number with ranges, and a long list becomes a count.
+- Checked with a generated order of 100 items, half of them pending, with long names and sums over 100 million ₽.
 
 ## Colour
 

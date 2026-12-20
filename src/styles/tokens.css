@@ -65,6 +65,8 @@
   --content-max: 70rem;
   --aside-width: 21.25rem;
   --gutter: var(--space-4);
+  /* The sticky demo strip: padding, a 2.25rem link and the bottom border. Sticky content goes below it. */
+  --demo-strip-height: calc(3.25rem + 1px);
   --control-height: 2.75rem;
 
   /* Motion */

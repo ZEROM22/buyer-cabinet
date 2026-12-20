@@ -14,7 +14,7 @@ export function App() {
   const [stage, selectStage] = useDemoState()
   const { order, loading, failed, retry } = useOrder(stage)
   const [itemFilter, setItemFilter] = useState<ItemFilter>('all')
-  const title = order ? getDocumentTitle(order) : 'Заявка'
+  const title = order ? getDocumentTitle(order) : 'Кабинет покупателя'
 
   useEffect(() => {
     document.title = title

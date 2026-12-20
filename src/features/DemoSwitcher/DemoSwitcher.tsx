@@ -3,6 +3,7 @@ import { apiUrl } from '../../data/api'
 import { DEMO_STATES } from '../../data/scenarios'
 import type { Stage } from '../../data/types'
 import styles from './DemoSwitcher.module.css'
+import { stateHref } from './useDemoState'
 
 interface DemoSwitcherProps {
   current: Stage
@@ -38,7 +39,7 @@ export function DemoSwitcher({ current, onSelect }: DemoSwitcherProps) {
             <li key={stage}>
               <a
                 className={styles.link}
-                href={`?state=${stage}`}
+                href={stateHref(stage)}
                 aria-current={stage === current ? 'page' : undefined}
                 onClick={(event) => handleClick(event, stage)}
               >

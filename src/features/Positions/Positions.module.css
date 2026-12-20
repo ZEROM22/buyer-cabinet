@@ -8,11 +8,6 @@
   margin-bottom: var(--space-4);
 }
 
-.heading {
-  font-size: var(--text-l);
-  line-height: var(--leading-l);
-}
-
 .count {
   color: var(--text-muted);
   font-weight: var(--weight-regular);
@@ -64,22 +59,14 @@
   font-weight: var(--weight-regular);
 }
 
-.muted {
-  color: var(--text-muted);
-  font-size: var(--text-s);
-  line-height: var(--leading-s);
-}
-
 /* Product: the matched product on top, the buyer's wording below. */
 .name {
   overflow-wrap: anywhere;
 }
 
 .request {
+  composes: muted from global;
   margin-top: var(--space-1);
-  color: var(--text-muted);
-  font-size: var(--text-s);
-  line-height: var(--leading-s);
   overflow-wrap: anywhere;
 }
 
@@ -145,15 +132,16 @@
 }
 
 .colPrice {
-  width: 7.5rem;
-}
-
-.colSum {
   width: 8.5rem;
 }
 
+/* Fits «999 999 999,99 ₽» in bold. */
+.colSum {
+  width: 10.5rem;
+}
+
 .colEta {
-  width: 13rem;
+  width: 12rem;
 }
 
 .table th,
@@ -174,9 +162,15 @@
   padding-right: var(--space-6);
 }
 
+/* The header stays under the demo strip while a long list scrolls. */
 .table thead th {
-  padding-block: 0 var(--space-2);
-  border-bottom: var(--border);
+  position: sticky;
+  top: var(--demo-strip-height);
+  z-index: 1;
+  background: var(--surface);
+  padding-block: var(--space-2);
+  /* A shadow, not a border: with collapsed borders the border would not stick. */
+  box-shadow: inset 0 -1px 0 var(--line);
   color: var(--text-muted);
   font-size: var(--text-s);
   line-height: var(--leading-s);
@@ -197,13 +191,7 @@
   white-space: nowrap;
 }
 
-.table .eta {
-  color: var(--text-muted);
-  font-size: var(--text-s);
-  line-height: var(--leading-s);
-}
-
-.table td.number.muted {
+.table td.number:global(.muted) {
   white-space: normal;
 }
 

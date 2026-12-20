@@ -1,8 +1,6 @@
-import type { Order, Payment, Stage } from '../data/types'
+import { STAGES, type Order, type Payment, type Stage } from '../data/types'
 import { longestEta } from './eta'
 import { getTotal, splitItems } from './totals'
-
-export const STAGES: Stage[] = ['received', 'matching', 'invoiced', 'assembling', 'shipped']
 
 export const STAGE_LABELS: Record<Stage, string> = {
   received: 'Заявка принята',
@@ -37,7 +35,7 @@ export function getSteps(order: Order) {
   return STAGES.map((stage, index) => {
     const state: StepState = index < current ? 'done' : index === current ? 'current' : 'upcoming'
     let detail: string | null = null
-    if (state !== 'upcoming' && stage === 'matching') detail = `${matched.length} из ${order.items.length}`
+    if (state !== 'upcoming' && stage === 'matching') detail = `${matched.length}\u00a0из\u00a0${order.items.length}`
     if (state !== 'upcoming' && stage === 'invoiced') detail = order.invoice?.number ?? null
     return { stage, title: STEP_TITLES[stage], state, detail }
   })
@@ -84,6 +82,11 @@ export function getNextStep(order: Order): NextStep {
   }
 }
 
+/** «Заявка» until it is paid, «Заказ» after: the same words as the stage labels. */
+export function getOrderTitle(order: Order): string {
+  return `${order.payment === 'paid' ? 'Заказ' : 'Заявка'}\u00a0№\u00a0${order.number}`
+}
+
 export function getDocumentTitle(order: Order): string {
-  return `Заявка № ${order.number} — ${STAGE_LABELS[order.stage]}`
+  return `${getOrderTitle(order)} — ${STAGE_LABELS[order.stage]}`.replace(/\u00a0/g, ' ')
 }

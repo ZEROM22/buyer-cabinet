@@ -1,1 +1,1 @@
-export { Panel } from './Panel'
+export { Panel, PanelTitle } from './Panel'

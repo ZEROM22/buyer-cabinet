@@ -10,6 +10,15 @@ interface PanelProps {
   children: ReactNode
 }
 
+/** The panel's heading. Its id goes to Panel's labelledBy. */
+export function PanelTitle({ id, children }: { id: string; children: ReactNode }) {
+  return (
+    <h2 id={id} className={styles.title}>
+      {children}
+    </h2>
+  )
+}
+
 export function Panel({ labelledBy, tone = 'plain', flush = false, children }: PanelProps) {
   const className = `${styles.panel} ${styles[tone]} ${flush ? styles.flush : ''}`
   return (

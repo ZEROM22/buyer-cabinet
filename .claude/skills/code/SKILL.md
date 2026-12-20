@@ -25,6 +25,8 @@ A rule about orders, money or statuses goes in `domain/` with a test, never in a
 - Do not build for cases the data cannot have. Add generality when a second case appears.
 - Remove dead code, unused props and unused tokens as you go.
 - Format money and quantities only with `domain/money.ts`.
+- One source for each list and each repeated part: stages and payments live in `data/types.ts`, the PDF button is
+  `InvoiceLink`, panel headings are `PanelTitle`, secondary text is the global `.muted` class.
 
 ## Comments
 

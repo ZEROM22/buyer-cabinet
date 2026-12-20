@@ -7,8 +7,8 @@
 }
 
 html {
-  /* Anchors land below the sticky demo strip. */
-  scroll-padding-top: 4rem;
+  /* Anchors land below the sticky demo strip and the sticky table header. */
+  scroll-padding-top: calc(var(--demo-strip-height) + 3rem);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   color-scheme: light;
@@ -117,4 +117,11 @@ a {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Secondary text: labels, notes, the buyer's wording. CSS modules reuse it with `composes: muted from global`. */
+.muted {
+  color: var(--text-muted);
+  font-size: var(--text-s);
+  line-height: var(--leading-s);
 }

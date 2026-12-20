@@ -27,7 +27,8 @@ The same page is built twice:
 | `/buyer-cabinet/` | `order.json` bundled into the page | none, GitHub Pages only |
 | `/buyer-cabinet/with-api/` | `GET /api/orders/{number}?state=…` and the PDF from the FastAPI backend | the API in Docker behind Caddy |
 
-`VITE_API_URL` at build time switches the version. The API version shows loading and error states.
+`VITE_API_URL` at build time switches the version. The API version shows loading and error states and opens any
+order by `?order=<number>`.
 
 ## Stack
 

@@ -9,6 +9,11 @@ describe('formatMoney', () => {
     expect(plain(formatMoney(0))).toBe('0 ₽')
   })
 
+  it('always shows two kopeck digits when there are kopecks', () => {
+    expect(plain(formatMoney(10_955_152_270))).toBe('109 551 522,70 ₽')
+    expect(plain(formatMoney(1_050))).toBe('10,50 ₽')
+  })
+
   it('keeps "₽" on the same line as the number', () => {
     expect(formatMoney(13_178_600)).not.toMatch(/ /)
   })

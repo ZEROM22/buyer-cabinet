@@ -65,6 +65,11 @@ received → matching → invoiced → assembling → shipped
 - `invoiced → assembling`: only after payment. This is the one link between the tracks.
 - An item can still be matched at any stage. That is normal, not an error.
 
+## The page heading
+
+«Заявка № …» until the invoice is paid, «Заказ № …» after it, matching the glossary: a request becomes an order once
+it is paid. The browser tab title follows: «Заказ № 853933 — Заказ отгружен».
+
 ## The next step
 
 | State | Heading | Text |

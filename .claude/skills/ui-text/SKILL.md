@@ -15,7 +15,7 @@ One thing, one word, everywhere:
 
 | Use | Not |
 |---|---|
-| заявка (before payment), заказ (after) | ордер, запрос |
+| заявка (before payment), заказ (after), also in the page heading | ордер, запрос |
 | позиция | строка, SKU |
 | В заявке: … (the buyer's wording) | Вы просили, исходная номенклатура |
 | подбор, в подборе, Идёт подбор товара | не обработано, ошибка, нет в наличии |

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { DEMO_STATES, getOrder } from '../data/scenarios'
 import { plain } from '../test/text'
-import { getDocumentTitle, getNextStep, getSteps } from './status'
+import { getDocumentTitle, getNextStep, getOrderTitle, getSteps } from './status'
 
 const next = (stage: Parameters<typeof getOrder>[0]) => {
   const step = getNextStep(getOrder(stage))
@@ -21,7 +21,7 @@ describe('getSteps', () => {
 
   it('shows matching progress and the invoice number', () => {
     const steps = getSteps(getOrder('invoiced'))
-    expect(steps[1].detail).toBe('9 из 10')
+    expect(plain(steps[1].detail)).toBe('9 из 10')
     expect(steps[2].detail).toBe('DEMO-853933')
     expect(getSteps(getOrder('received'))[1].detail).toBeNull()
   })
@@ -58,6 +58,11 @@ describe('getNextStep', () => {
   })
 })
 
+it('getOrderTitle says «Заявка» until payment and «Заказ» after it', () => {
+  expect(plain(getOrderTitle(getOrder('invoiced')))).toBe('Заявка № 853933')
+  expect(plain(getOrderTitle(getOrder('assembling')))).toBe('Заказ № 853933')
+})
+
 it('getDocumentTitle names the order and its stage', () => {
-  expect(getDocumentTitle(getOrder('shipped'))).toBe('Заявка № 853933 — Заказ отгружен')
+  expect(getDocumentTitle(getOrder('shipped'))).toBe('Заказ № 853933 — Заказ отгружен')
 })

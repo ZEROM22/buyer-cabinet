@@ -1,4 +1,4 @@
-import type { Buyer, Invoice, Order, OrderItem, Payment, SourceOrder, Stage } from './types'
+import { PAYMENTS, STAGES, type Buyer, type Invoice, type Order, type OrderItem, type SourceOrder } from './types'
 
 type Json = Record<string, unknown>
 
@@ -99,16 +99,11 @@ export function parseOrder(raw: unknown): SourceOrder {
   }
 }
 
-const STAGES: Stage[] = ['received', 'matching', 'invoiced', 'assembling', 'shipped']
-const PAYMENTS: Payment[] = ['not_invoiced', 'awaiting', 'paid']
-
 /** Checks an order from the API: the same item rules as order.json, for one demo state. */
 export function parseApiOrder(raw: unknown): Order {
   const obj = object(raw, 'root')
-  const stage = obj.stage as Stage
-  const payment = obj.payment as Payment
-  if (!STAGES.includes(stage)) fail('stage', 'is unknown')
-  if (!PAYMENTS.includes(payment)) fail('payment', 'is unknown')
+  const stage = STAGES.find((value) => value === obj.stage) ?? fail('stage', 'is unknown')
+  const payment = PAYMENTS.find((value) => value === obj.payment) ?? fail('payment', 'is unknown')
   if (!Array.isArray(obj.items) || obj.items.length === 0) fail('items', 'must be a non-empty array')
   return {
     number: text(obj, 'number', 'root'),

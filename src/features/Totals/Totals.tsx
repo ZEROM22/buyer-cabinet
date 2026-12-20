@@ -1,11 +1,9 @@
 import { Badge } from '../../components/Badge'
-import { ButtonLink } from '../../components/ButtonLink'
-import { Icon } from '../../components/Icon'
 import { Panel } from '../../components/Panel'
-import { invoiceDownloadName, invoiceHref } from '../../data/assets'
 import type { Order } from '../../data/types'
 import { PAYMENT_LABELS, PAYMENT_TONES } from '../../domain/status'
 import { getTotal } from '../../domain/totals'
+import { InvoiceLink } from '../InvoiceLink'
 import styles from './Totals.module.css'
 
 interface TotalsProps {
@@ -43,14 +41,7 @@ export function Totals({ order, onShowExcluded }: TotalsProps) {
 
       {order.invoice ? (
         <div className={styles.invoice}>
-          <ButtonLink
-            variant="secondary"
-            href={invoiceHref(order, order.invoice)}
-            download={invoiceDownloadName(order.invoice)}
-            icon={<Icon name="download" />}
-          >
-            Скачать счёт (PDF)
-          </ButtonLink>
+          <InvoiceLink order={order} invoice={order.invoice} variant="secondary" />
         </div>
       ) : (
         <p className={`${styles.muted} ${styles.invoice}`}>Счёт появится после подбора товаров.</p>

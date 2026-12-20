@@ -6,7 +6,7 @@ test.describe('demo states', () => {
     test(`${state} opens by its link`, async ({ page }) => {
       await openState(page, state)
       await expect(demoStrip(page).getByRole('link', { name: LABELS[state] })).toHaveAttribute('aria-current', 'page')
-      await expect(page).toHaveTitle(/^Заявка № 853933 — /)
+      await expect(page).toHaveTitle(/^(Заявка|Заказ) № 853933 — /)
       await expect(page.locator('[aria-current="step"]')).toHaveCount(1)
     })
   }

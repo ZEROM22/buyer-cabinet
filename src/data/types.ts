@@ -1,8 +1,10 @@
-/** What the company is doing with the request. */
-export type Stage = 'received' | 'matching' | 'invoiced' | 'assembling' | 'shipped'
+/** What the company is doing with the request, in process order. */
+export const STAGES = ['received', 'matching', 'invoiced', 'assembling', 'shipped'] as const
+export type Stage = (typeof STAGES)[number]
 
 /** Payment runs separately from processing. */
-export type Payment = 'not_invoiced' | 'awaiting' | 'paid'
+export const PAYMENTS = ['not_invoiced', 'awaiting', 'paid'] as const
+export type Payment = (typeof PAYMENTS)[number]
 
 interface ItemBase {
   id: number

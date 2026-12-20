@@ -1,13 +1,11 @@
-import { Panel } from '../../components/Panel'
+import { Panel, PanelTitle } from '../../components/Panel'
 import type { Buyer as BuyerData } from '../../data/types'
 import styles from './Buyer.module.css'
 
 export function Buyer({ buyer }: { buyer: BuyerData }) {
   return (
     <Panel labelledBy="buyer-title">
-      <h2 id="buyer-title" className={styles.heading}>
-        Покупатель
-      </h2>
+      <PanelTitle id="buyer-title">Покупатель</PanelTitle>
       <dl className={styles.list}>
         <dt>Организация</dt>
         <dd>{buyer.name}</dd>

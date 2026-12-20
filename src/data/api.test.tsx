@@ -49,6 +49,18 @@ describe('App with an API', () => {
     expect(screen.getByText('Данные: API')).toBeInTheDocument()
   })
 
+  it('opens the order given by ?order= and keeps it when the state changes', async () => {
+    window.history.replaceState(null, '', '/?order=42&state=assembling')
+    const fetchMock = vi.fn(async () => Response.json(apiJson('assembling')))
+    vi.stubGlobal('fetch', fetchMock)
+    render(<App />)
+
+    await screen.findByRole('heading', { level: 1 })
+    expect(fetchMock).toHaveBeenCalledWith(`${API}/api/orders/42?state=assembling`, expect.anything())
+    fireEvent.click(screen.getByRole('link', { name: /Отгружена/ }))
+    expect(window.location.search).toBe('?order=42&state=shipped')
+  })
+
   it('shows an error and loads again on retry', async () => {
     const fetchMock = vi
       .fn()

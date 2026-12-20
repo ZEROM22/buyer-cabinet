@@ -29,7 +29,9 @@ API → fetchOrder → parseApiOrder ──────────┘
 3. `domain/` holds plain functions with no React. They turn the order into what the page shows: labels, the sum and
    its note, the steps and the next step. All business rules live here, and unit tests cover them.
 4. `features/` are the page sections. They show what `domain/` returns and compute nothing themselves.
-5. `components/` are small shared parts: Badge, ButtonLink, Panel, Icon.
+5. `components/` are small shared parts: Badge, ButtonLink, Panel with PanelTitle, Icon.
+6. Secondary text uses one global class, `.muted` in `styles/base.css`. CSS modules reuse it with
+   `composes: muted from global`.
 
 ## Files
 
@@ -50,8 +52,9 @@ src/
     eta.ts             shipping time text, the longest one in the order
     totals.ts          the sum, its label and note
     status.ts          labels, steps, the next step, the page title
-  features/            OrderHeader, NextAction, ProgressSteps, Totals, Buyer, Positions, DemoSwitcher
-  components/          Badge, ButtonLink, Panel, Icon
+  features/            OrderHeader, NextAction, ProgressSteps, Totals, Buyer, Positions, DemoSwitcher,
+                       InvoiceLink (the PDF button used in two sections)
+  components/          Badge, ButtonLink, Panel and PanelTitle, Icon
   styles/              tokens.css, base.css
 e2e/                   Playwright tests
 ```

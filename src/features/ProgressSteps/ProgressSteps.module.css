@@ -1,11 +1,6 @@
-.heading {
-  font-size: var(--text-l);
-  line-height: var(--leading-l);
-  margin-bottom: var(--space-4);
-}
-
 /* Phone: a vertical list. Wider: five columns joined by a line. */
 .steps {
+  margin-top: var(--space-4);
   display: grid;
   gap: 0;
 }
@@ -79,9 +74,7 @@
 }
 
 .detail {
-  color: var(--text-muted);
-  font-size: var(--text-s);
-  line-height: var(--leading-s);
+  composes: muted from global;
   font-variant-numeric: tabular-nums;
 }
 
@@ -125,12 +118,6 @@
   gap: var(--space-2) var(--space-4);
 }
 
-.matchingText {
-  font-size: var(--text-s);
-  line-height: var(--leading-s);
-  color: var(--text-muted);
-}
-
 .segments {
   display: grid;
   grid-auto-flow: column;
@@ -142,6 +129,13 @@
 .pending {
   height: 0.875rem;
   border-radius: 3px;
+}
+
+/* Long orders: one bar, the matched part solid over the hatched rest. */
+.bar {
+  flex: 1;
+  min-width: 8rem;
+  overflow: hidden;
 }
 
 .matched {

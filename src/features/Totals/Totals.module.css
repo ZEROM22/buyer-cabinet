@@ -1,11 +1,9 @@
 .label {
+  composes: muted from global;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 0 var(--space-2);
-  color: var(--text-muted);
-  font-size: var(--text-s);
-  line-height: var(--leading-s);
   font-weight: var(--weight-regular);
 }
 
@@ -21,10 +19,8 @@
 }
 
 .muted {
+  composes: muted from global;
   margin-top: var(--space-2);
-  color: var(--text-muted);
-  font-size: var(--text-s);
-  line-height: var(--leading-s);
 }
 
 .payment {

@@ -1,2 +1,2 @@
 export { DemoSwitcher } from './DemoSwitcher'
-export { useDemoState } from './useDemoState'
+export { stateHref, useDemoState } from './useDemoState'

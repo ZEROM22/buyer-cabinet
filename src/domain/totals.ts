@@ -43,7 +43,7 @@ export interface Total {
 
 export function getTotal(order: Order): Total {
   const { matched, pending } = splitItems(order.items)
-  const scope = `${matched.length} из ${countOf(order.items.length, OF_POSITIONS)}`
+  const scope = `${matched.length}\u00a0из ${countOf(order.items.length, OF_POSITIONS)}`
 
   if (matched.length === 0) {
     return { label: 'Сумма', scope, amount: null, note: 'Сумма появится после подбора товаров.', excluded: null }
@@ -51,7 +51,8 @@ export function getTotal(order: Order): Total {
 
   const amount = formatMoney(matched.reduce((sum, item) => sum + item.lineTotalKopecks, 0))
   const ids = formatItemIds(pending.map((item) => item.id))
-  const excluded = pending.length > 0 ? `Без учёта позиций в подборе: ${ids ?? `${pending.length} из ${order.items.length}`}` : null
+  const count = `${pending.length}\u00a0из\u00a0${order.items.length}`
+  const excluded = pending.length > 0 ? `Без учёта позиций в подборе: ${ids ?? count}` : null
 
   return order.invoice
     ? { label: 'Сумма счёта', scope, amount, note: null, excluded }

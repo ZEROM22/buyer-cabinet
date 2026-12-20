@@ -1,5 +1,5 @@
 import { Icon } from '../../components/Icon'
-import { Panel } from '../../components/Panel'
+import { Panel, PanelTitle } from '../../components/Panel'
 import type { MatchedItem, Order, OrderItem } from '../../data/types'
 import { formatEta } from '../../domain/eta'
 import { formatMoney, formatQuantity } from '../../domain/money'
@@ -34,7 +34,8 @@ function Product({ item }: { item: OrderItem }) {
   )
 }
 
-const eta = (item: MatchedItem) => (item.shippingEta ? formatEta(item.shippingEta) : 'Уточняется')
+const UNKNOWN = 'Уточняется'
+const eta = (item: MatchedItem) => (item.shippingEta ? formatEta(item.shippingEta) : UNKNOWN)
 
 export function Positions({ order, filter, onFilter }: PositionsProps) {
   const total = getTotal(order)
@@ -54,9 +55,9 @@ export function Positions({ order, filter, onFilter }: PositionsProps) {
   return (
     <Panel labelledBy="items-title" flush>
       <div className={styles.top}>
-        <h2 id="items-title" className={styles.heading}>
+        <PanelTitle id="items-title">
           Товары <span className={styles.count}>{countOf(order.items.length, POSITION)}</span>
-        </h2>
+        </PanelTitle>
         {filters && (
           <div className={styles.filters} role="group" aria-label="Показать товары">
             {options.map((option) => (
@@ -107,12 +108,12 @@ export function Positions({ order, filter, onFilter }: PositionsProps) {
                 <>
                   <td className={`${styles.number} num`}>{formatMoney(item.unitPriceKopecks)}</td>
                   <td className={`${styles.number} ${styles.sum} num`}>{formatMoney(item.lineTotalKopecks)}</td>
-                  <td className={styles.eta}>{eta(item)}</td>
+                  <td className="muted">{eta(item)}</td>
                 </>
               ) : (
                 <>
-                  <td colSpan={2} className={`${styles.number} ${styles.muted}`}>{noPrice}</td>
-                  <td className={`${styles.eta} ${styles.muted}`}>Уточняется</td>
+                  <td colSpan={2} className={`${styles.number} muted`}>{noPrice}</td>
+                  <td className="muted">{UNKNOWN}</td>
                 </>
               )}
             </tr>
@@ -129,7 +130,7 @@ export function Positions({ order, filter, onFilter }: PositionsProps) {
                 <td />
               </>
             ) : (
-              <td colSpan={2} className={styles.muted}>
+              <td colSpan={2} className="muted">
                 {total.note}
               </td>
             )}
@@ -140,7 +141,7 @@ export function Positions({ order, filter, onFilter }: PositionsProps) {
       <ol className={styles.cards}>
         {shown.map((item) => (
           <li key={item.id} className={`${styles.card} ${item.status === 'pending' ? styles.pendingRow : ''}`}>
-            <p className={styles.muted}>Позиция {item.id}</p>
+            <p className="muted">Позиция {item.id}</p>
             <Product item={item} />
             <p className={styles.calc}>
               <span className="num">
@@ -150,10 +151,10 @@ export function Positions({ order, filter, onFilter }: PositionsProps) {
               {item.status === 'matched' ? (
                 <strong className={`${styles.cardSum} num`}>{formatMoney(item.lineTotalKopecks)}</strong>
               ) : (
-                <span className={styles.muted}>{noPrice}</span>
+                <span className="muted">{noPrice}</span>
               )}
             </p>
-            {item.status === 'matched' && <p className={styles.muted}>Срок отгрузки: {eta(item)}</p>}
+            {item.status === 'matched' && <p className="muted">Срок отгрузки: {eta(item)}</p>}
           </li>
         ))}
       </ol>
