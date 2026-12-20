@@ -1,7 +1,8 @@
 # Architecture
 
-A static single-page app. There is no server: the data is a JSON file bundled into the build, and the invoice is a
-PDF in `public/`.
+A static single-page app. The page needs no server: the data is a JSON file bundled into the build, and the invoice
+is a PDF in `public/`. A separate FastAPI app in `backend/` serves the same data over an API (see
+[BACKEND.md](BACKEND.md)).
 
 ## Data flow
 
@@ -62,3 +63,4 @@ e2e/                   Playwright tests
 | Unit | Vitest | The parser, money, plurals, shipping time, the sum, steps, the next step |
 | Component | Testing Library | Every state renders, invoice links, no «0 ₽», the demo strip |
 | Browser | Playwright | States, PDF download, layout from 320 to 1440 px, axe checks, keyboard, console errors |
+| API | pytest | Endpoints, demo states, rejected broken data |

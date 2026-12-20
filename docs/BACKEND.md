@@ -1,8 +1,40 @@
-# Backend: a possible design
+# Backend
 
-The page works without a server. This is how a real backend for it could look.
+The page works without a server. `backend/` holds a small FastAPI app that serves the same order over an API, and
+the rest of this file describes how a full backend could look.
 
-## Role
+## What is built
+
+| Method | Path | Returns |
+|---|---|---|
+| GET | `/api/health` | `{"status": "ok"}` |
+| GET | `/api/orders/{number}?state=invoiced` | The order for a demo state, in the shape of the frontend's `Order` type |
+| GET | `/api/orders/{number}/invoice.pdf?state=…` | The invoice PDF as a download; 404 before the invoice is issued |
+| GET | `/docs` | Interactive API docs (OpenAPI) |
+
+- It reads the same `src/data/order.json` and `public/invoice-demo.pdf` as the page, so the data exists once.
+- Pydantic models check the same rules as the frontend parser: line total = price × quantity, the order total = the
+  sum of matched lines, unique ids, no price on a pending item. Broken data stops the app at startup.
+- An unknown order number gets 404, and an unknown state gets 422.
+- CORS allows only the page's origins, and only `GET`.
+- Ten pytest tests cover the endpoints, the demo states and broken data. CI runs them on every push.
+
+Run it locally:
+
+```powershell
+cd backend
+python -m venv .venv
+.venv\Scripts\pip install -r requirements-dev.txt
+.venv\Scripts\python -m pytest
+.venv\Scripts\uvicorn app.main:app --reload --port 8010   # http://localhost:8010/docs
+```
+
+The page still reads static JSON and does not call the API: GitHub Pages needs no server, and the demo should not
+depend on one. Deploying the API to a server is described in [DEPLOY.md](DEPLOY.md).
+
+## A full backend: possible design
+
+### Role
 
 The supplier's accounting system (1C or similar) stays the source of truth for orders, matching and invoices. The
 backend is a layer for buyers:
@@ -17,7 +49,7 @@ Accounting system ──(webhook or scheduled sync)──► Sync ──► Post
                        File storage (invoice PDFs) ◄─┴──► short-lived download link
 ```
 
-## Stack
+### Stack
 
 | Part | Choice | Why |
 |---|---|---|
@@ -28,7 +60,7 @@ Accounting system ──(webhook or scheduled sync)──► Sync ──► Post
 | Background jobs | A small queue, such as arq or RQ | Syncing from accounting and emailing buyers about changes |
 | Tests | pytest with httpx | |
 
-## Data
+### Data
 
 - `organizations` (company details), `users` (sign-in by email), `memberships` (user ↔ organization, with a role:
   viewer, accountant or admin).
@@ -41,7 +73,7 @@ Accounting system ──(webhook or scheduled sync)──► Sync ──► Post
 
 Money is stored as `bigint` kopecks. During sync, the order total is checked against the sum of its lines.
 
-## API
+### API
 
 | Method | Path | Returns |
 |---|---|---|
@@ -51,7 +83,7 @@ Money is stored as `bigint` kopecks. During sync, the order total is checked aga
 | GET | `/api/orders/{number}/invoices/{invoice}/pdf` | A redirect to a short-lived file link |
 | POST | `/internal/sync/orders` | Updates from accounting, with its own signed authentication |
 
-## Access
+### Access
 
 - A user sees only the orders of organizations they belong to. Every request checks this, including PDF downloads.
 - Order numbers are easy to guess, so a number is never a key. A request for someone else's order gets 404, not

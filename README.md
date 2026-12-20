@@ -60,8 +60,9 @@ only after payment. More in [docs/STATUSES.md](docs/STATUSES.md).
 | Vitest, Testing Library | Unit and component tests | Jest: more setup next to Vite |
 | Playwright, axe-core | Browser tests, PDF download, accessibility | Cypress: downloads and device sizes need more setup |
 | GitHub Pages, GitHub Actions | Free HTTPS hosting, deploys on every push | A server: needs a domain and upkeep |
+| FastAPI, Pydantic (backend) | A small typed API for the same order | Django: too much for three endpoints |
 
-The app has three runtime dependencies: React, React DOM and the font. The three icons are inline SVG.
+The page has three runtime dependencies: React, React DOM and the font. The three icons are inline SVG.
 More decisions: [docs/DECISIONS.md](docs/DECISIONS.md).
 
 ## Code
@@ -75,6 +76,8 @@ src/
   styles/      design tokens and base styles
 e2e/           browser tests
 public/        the sample invoice PDF
+backend/       FastAPI app that serves the same order and PDF
+deploy/        systemd and nginx files for running the API on a server
 ```
 
 Data flows one way: `order.json` → `parseOrder` (throws if a sum does not add up) → `getOrder(state)` → functions in
@@ -119,6 +122,12 @@ npm run test:e2e   # browser tests on a desktop and a phone screen
   - keyboard use;
   - no console errors or failed requests.
 
+Backend tests (pytest) cover the endpoints, the demo states and broken data:
+
+```powershell
+cd backend; .venv\Scripts\python -m pytest
+```
+
 The same browser tests run against the live site after each deploy. To run them yourself:
 
 ```powershell
@@ -127,11 +136,12 @@ $env:BASE_URL='https://zerom22.github.io/buyer-cabinet/'; npx playwright test
 
 ## Deploy
 
-[.github/workflows/deploy.yml](.github/workflows/deploy.yml) runs on every push to `main` in three steps:
+[.github/workflows/deploy.yml](.github/workflows/deploy.yml) runs on every push to `main` in four jobs:
 
 1. **build:** lint, unit tests, browser tests and the build.
-2. **deploy:** publish to GitHub Pages.
-3. **verify-live:** browser tests against the live site.
+2. **backend:** pytest for the API.
+3. **deploy:** publish to GitHub Pages, once both jobs pass.
+4. **verify-live:** browser tests against the live site.
 
 To deploy your own copy:
 
@@ -145,8 +155,23 @@ To host it at a domain root, build with `VITE_BASE=/` and serve `dist/` as stati
 
 ## Backend
 
-The page reads static JSON, so it needs no server. [docs/BACKEND.md](docs/BACKEND.md) describes how a real one could
-work:
+The page reads static JSON, so it needs no server. `backend/` holds a small FastAPI app that serves the same order:
+
+- `GET /api/orders/853933?state=…` returns the order for a demo state, in the same shape the page uses;
+- `GET /api/orders/853933/invoice.pdf` returns the PDF;
+- `/docs` has interactive API docs.
+
+Pydantic models check the same sums as the page's parser, so broken data stops the app at startup. To run it:
+
+```powershell
+cd backend
+python -m venv .venv
+.venv\Scripts\pip install -r requirements-dev.txt
+.venv\Scripts\uvicorn app.main:app --reload --port 8010   # http://localhost:8010/docs
+```
+
+How to run it on a server with systemd and nginx: [docs/DEPLOY.md](docs/DEPLOY.md).
+[docs/BACKEND.md](docs/BACKEND.md) also describes how a full backend could work:
 
 - the supplier's accounting system stays the source of truth;
 - a small API keeps a copy of each order for buyers, in PostgreSQL;
@@ -155,7 +180,7 @@ work:
 
 ## Limitations
 
-- No sign-in and no server. One order from a JSON file, open to anyone with the link.
+- No sign-in. The page reads one order from a JSON file, and the API serves it without access checks.
 - The states come from one data file. The data has no stage dates, contacts or tracking, and the page does not
   make them up.
 - Item 10 stays unmatched in every state. Its separate invoice is described but not shown.

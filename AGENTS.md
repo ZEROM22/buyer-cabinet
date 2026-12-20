@@ -5,7 +5,7 @@ A customer portal page for one B2B order: stages, matched items, the sum and the
 ## Stack
 
 Vite, React 19, TypeScript (strict), CSS Modules with CSS variables, Vitest with Testing Library, Playwright with
-axe-core, oxlint. Hosted on GitHub Pages. The UI is Russian. Code, comments, docs and commits are in simple English.
+axe-core, oxlint. Hosted on GitHub Pages. A small FastAPI app in `backend/` serves the same order. The UI is Russian. Code, comments, docs and commits are in simple English.
 
 ## Commands
 
@@ -17,6 +17,7 @@ npm test             # unit and component tests
 npm run build        # type check and build
 npm run test:e2e     # browser tests; builds and serves dist/ itself
 $env:BASE_URL='https://zerom22.github.io/buyer-cabinet/'; npx playwright test   # against the live site
+cd backend; .venv\Scripts\python -m pytest                                      # API tests
 ```
 
 ## Layout
@@ -29,6 +30,8 @@ src/
   components/  Badge, ButtonLink, Panel, Icon
   styles/      tokens.css, base.css
 e2e/           Playwright tests
+backend/       FastAPI app: models, demo states, endpoints, pytest
+deploy/        systemd unit and nginx site for the API
 docs/          STATUSES, ARCHITECTURE, DESIGN, DECISIONS, DEPLOY, BACKEND
 ```
 
@@ -56,7 +59,7 @@ docs/          STATUSES, ARCHITECTURE, DESIGN, DECISIONS, DEPLOY, BACKEND
 | GitHub Pages or your own server | `deploy` |
 | Commits | `git-commits` |
 | Before sharing or calling a big change done | `release-check` |
-| The optional FastAPI backend | `backend` |
+| The FastAPI backend and deploy files | `backend` |
 
 ## Done means
 

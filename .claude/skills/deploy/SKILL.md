@@ -15,9 +15,11 @@ Full steps are in `docs/DEPLOY.md`.
   through `import.meta.env.BASE_URL`, never from the root.
 - After a deploy, check `gh run view` and open the live URL.
 
-## Your own server
+## The API on a server
 
-- Build with `VITE_BASE=/` and serve `dist/` as static files.
-- If the server hosts other sites, add a separate nginx server block. Run `nginx -t`, then `reload`, never
-  `restart`.
+- Steps are in `docs/DEPLOY.md`, and the files are in `deploy/`.
+- Look before changing anything: busy ports (`ss -ltnp`), existing nginx sites, the Python version.
+- If the server hosts other sites, add a separate nginx server block and leave theirs alone. Run `nginx -t`, then
+  `reload`, never `restart`.
+- The service runs as its own system user, bound to `127.0.0.1`.
 - Server addresses, user names and keys never go into the repository, including docs and commit messages.

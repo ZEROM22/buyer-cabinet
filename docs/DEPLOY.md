@@ -28,21 +28,42 @@ Things to watch:
 - There are no routes, since the state lives in `?state=`, so Pages needs no `404.html` trick.
 - The Pages CDN can take a few minutes to update.
 
-## Your own server
+## The API on a server
 
-Build for a domain root and copy `dist/` to the server:
+The page stays on GitHub Pages. The FastAPI app in `backend/` runs on a Debian server behind nginx. Ready-made
+files are in `deploy/`.
 
-```powershell
-$env:VITE_BASE='/'; npm run build
-```
+1. **Look first.** Check what already runs, without changing anything:
 
-An example with nginx:
+   ```bash
+   sudo ss -ltnp                          # busy ports; pick a free one for the API (8010 by default)
+   ls /etc/nginx/sites-enabled/           # existing sites
+   python3 --version                      # 3.11 or newer
+   ```
 
-1. Add a new `server` block in `/etc/nginx/sites-available/buyer-cabinet` with its own `server_name`, and link it
-   into `sites-enabled`. If the server already hosts other sites, leave their files alone.
-2. Point `root` at the folder with `dist/`, for example `/var/www/buyer-cabinet`.
-3. Run `sudo nginx -t`, then `sudo systemctl reload nginx`. Use reload, not restart, so other sites keep serving.
-4. Get HTTPS with `sudo certbot --nginx -d <server_name>`. It changes only this server block.
+2. **Code and a user.** Clone the repository to `/opt/buyer-cabinet` and give it to a system user with no shell:
 
-Without a domain, a name like `<a-b-c-d>.sslip.io` resolves to the IP `a.b.c.d` and can get a certificate. Server
-addresses and keys stay out of the repository.
+   ```bash
+   sudo useradd --system --no-create-home --shell /usr/sbin/nologin buyer-cabinet
+   sudo git clone https://github.com/ZEROM22/buyer-cabinet.git /opt/buyer-cabinet
+   cd /opt/buyer-cabinet/backend
+   sudo python3 -m venv .venv && sudo .venv/bin/pip install -r requirements.txt
+   ```
+
+3. **Service.** Copy `deploy/buyer-cabinet-api.service` to `/etc/systemd/system/`, then run
+   `sudo systemctl daemon-reload` and `sudo systemctl enable --now buyer-cabinet-api`. Check it with
+   `curl http://127.0.0.1:8010/api/health`.
+
+4. **nginx.** Copy `deploy/nginx-api.conf` to `/etc/nginx/sites-available/buyer-cabinet-api`, set `server_name`
+   and link it into `sites-enabled`. Then run `sudo nginx -t` and `sudo systemctl reload nginx`. Use reload, not
+   restart, so other sites keep serving. Leave other sites' files alone.
+
+5. **HTTPS.** Run `sudo certbot --nginx -d <server_name>`. Without a domain, a name like `<a-b-c-d>.sslip.io`
+   resolves to the IP `a.b.c.d` and can get a certificate.
+
+6. **Update.** Run `cd /opt/buyer-cabinet && sudo git pull && sudo systemctl restart buyer-cabinet-api`.
+
+Server addresses, user names and keys stay out of the repository.
+
+To host the page itself on the server as well, build it with `$env:VITE_BASE='/'; npm run build` and serve
+`dist/` as static files.

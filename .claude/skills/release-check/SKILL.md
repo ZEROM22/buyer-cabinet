@@ -21,8 +21,9 @@ description: A final check before sharing the project or calling a larger change
 
 ## Technical
 
-- [ ] `npm ci`, `npm run lint`, `npm test`, `npm run build`, `npm run test:e2e` pass.
-- [ ] The last CI run on `main` passed all three jobs, including verify-live.
+- [ ] `npm ci`, `npm run lint`, `npm test`, `npm run build`, `npm run test:e2e` and `python -m pytest` in
+      `backend/` pass.
+- [ ] The last CI run on `main` passed every job, including verify-live.
 - [ ] The repository has no `node_modules`, `dist`, `.env`, keys, server addresses or private folders.
 - [ ] Commits follow the `git-commits` skill.
 
@@ -37,7 +38,7 @@ It has these sections, written as decision → reason → what was not chosen, w
 
 ## Limitations to state plainly
 
-- No sign-in and no server.
+- No sign-in, and the API has no access checks.
 - One sample order.
 - No stage dates, because the data has none.
 - Item 10 stays unmatched in every state.
