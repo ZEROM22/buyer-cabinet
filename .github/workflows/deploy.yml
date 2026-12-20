@@ -52,7 +52,7 @@ jobs:
       - id: deployment
         uses: actions/deploy-pages@v5
 
-  # The same e2e suite against the published site, in a clean browser context (no login, no cookies).
+  # The same browser tests against the live site, in a clean browser with no cookies.
   verify-live:
     needs: deploy
     runs-on: ubuntu-latest
