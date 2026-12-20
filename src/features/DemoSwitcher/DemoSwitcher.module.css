@@ -67,12 +67,19 @@
   color: var(--text-on-ink);
 }
 
-/* Where the data comes from: the API or the bundled file. */
+/* Where the data comes from: the API or the bundled file. Wide screens only, so the strip stays one row. */
 .source {
+  display: none;
   margin-left: auto;
   color: var(--text-muted);
   font-size: var(--text-s);
   line-height: var(--leading-s);
+}
+
+@media (min-width: 1024px) {
+  .source {
+    display: block;
+  }
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -100,9 +107,5 @@
 
   .list li {
     flex: none;
-  }
-
-  .source {
-    display: none;
   }
 }
