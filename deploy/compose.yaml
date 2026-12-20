@@ -1,0 +1,27 @@
+# The API for a server where Caddy already runs in Docker. Steps: docs/DEPLOY.md.
+# PROXY_NETWORK is the Docker network of that Caddy; set it in deploy/.env.
+name: buyer-cabinet
+
+services:
+  api:
+    build:
+      context: ..
+      dockerfile: backend/Dockerfile
+    image: buyer-cabinet-api
+    # Caddy reaches the API by this name.
+    container_name: buyer-cabinet-api
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 128m
+    pids_limit: 64
+    logging:
+      driver: json-file
+      options: { max-size: 1m, max-file: "2" }
+    networks: [proxy]
+
+networks:
+  proxy:
+    external: true
+    name: ${PROXY_NETWORK:?set PROXY_NETWORK in deploy/.env}

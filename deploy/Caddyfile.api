@@ -1,0 +1,9 @@
+# Add this block to the existing Caddyfile, set the host name, then reload Caddy.
+# To remove the API, delete the block and reload again.
+
+# buyer-cabinet API: begin
+API_HOST {
+	encode zstd gzip
+	reverse_proxy buyer-cabinet-api:8000
+}
+# buyer-cabinet API: end
