@@ -85,13 +85,17 @@ matched" at any stage. That is a normal state, not an error.
 
 | Stage + payment | Block heading (RU) | Action |
 |---|---|---|
-| `received` / `matching` | Ничего — мы подбираем товары | "We will email buyer@example.com when the invoice is ready" |
+| `received` | Ничего — заявка принята | "We will source the items and email buyer@example.com when the invoice is ready" |
+| `matching` | Ничего — мы подбираем товары | "We will email buyer@example.com when the invoice is ready" |
 | `invoiced` + `awaiting` | Оплатите счёт DEMO-853933 | "Скачать счёт (PDF)" button, 131 786 ₽, "training, not payable" note |
+| `invoiced` + `paid` | Ничего — оплата получена | Not a demo state: payment moves the order to `assembling` |
 | `assembling` + `paid` | Ничего — собираем заказ | Lead time: up to 5–7 business days after payment (the longest across items) |
 | `shipped` | Ничего — заказ в пути | — |
 
-If any item is still being matched, the block always has a second line: "Позиция 10 — Тройник DN160/110 45°, 4 шт. —
-ещё в подборе. Выставим её отдельным счётом, оплачивать её сейчас не нужно."
+If any item is still being matched after the invoice was issued, the block has a second line: "Ещё в подборе:
+позиция 10 — Тройник DN160/110 45°, 4 шт. Выставим её отдельным счётом после подбора. Оплачивать её сейчас не
+нужно." (the last sentence only while payment is awaited). Before the invoice exists the note is not shown: pending
+items will simply be part of the first invoice.
 
 ## Total and the unmatched item
 
