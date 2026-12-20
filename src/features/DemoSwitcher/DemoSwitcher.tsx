@@ -1,4 +1,5 @@
 import { useEffect, useRef, type MouseEvent } from 'react'
+import { apiUrl } from '../../data/api'
 import { DEMO_STATES } from '../../data/scenarios'
 import type { Stage } from '../../data/types'
 import styles from './DemoSwitcher.module.css'
@@ -49,6 +50,7 @@ export function DemoSwitcher({ current, onSelect }: DemoSwitcherProps) {
             </li>
           ))}
         </ol>
+        <p className={styles.source}>Данные: {apiUrl() ? 'API' : 'order.json'}</p>
       </div>
     </nav>
   )

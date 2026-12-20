@@ -19,7 +19,7 @@ export function NextAction({ order }: { order: Order }) {
         <div className={styles.cta}>
           <ButtonLink
             variant="primary"
-            href={invoiceHref(order.invoice)}
+            href={invoiceHref(order, order.invoice)}
             download={invoiceDownloadName(order.invoice)}
             icon={<Icon name="download" />}
           >

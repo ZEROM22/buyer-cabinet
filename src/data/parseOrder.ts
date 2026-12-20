@@ -1,9 +1,9 @@
-import type { Invoice, OrderItem, Buyer, SourceOrder } from './types'
+import type { Buyer, Invoice, Order, OrderItem, Payment, SourceOrder, Stage } from './types'
 
 type Json = Record<string, unknown>
 
 function fail(path: string, problem: string): never {
-  throw new Error(`order.json: ${path} ${problem}`)
+  throw new Error(`order data: ${path} ${problem}`)
 }
 
 function object(value: unknown, path: string): Json {
@@ -96,5 +96,26 @@ export function parseOrder(raw: unknown): SourceOrder {
     invoice: parseInvoice(obj.invoice),
     items,
     totalKopecks,
+  }
+}
+
+const STAGES: Stage[] = ['received', 'matching', 'invoiced', 'assembling', 'shipped']
+const PAYMENTS: Payment[] = ['not_invoiced', 'awaiting', 'paid']
+
+/** Checks an order from the API: the same item rules as order.json, for one demo state. */
+export function parseApiOrder(raw: unknown): Order {
+  const obj = object(raw, 'root')
+  const stage = obj.stage as Stage
+  const payment = obj.payment as Payment
+  if (!STAGES.includes(stage)) fail('stage', 'is unknown')
+  if (!PAYMENTS.includes(payment)) fail('payment', 'is unknown')
+  if (!Array.isArray(obj.items) || obj.items.length === 0) fail('items', 'must be a non-empty array')
+  return {
+    number: text(obj, 'number', 'root'),
+    stage,
+    payment,
+    buyer: parseBuyer(obj.buyer),
+    invoice: isEmpty(obj, 'invoice') ? null : parseInvoice(obj.invoice),
+    items: obj.items.map(parseItem),
   }
 }

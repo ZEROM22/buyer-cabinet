@@ -12,7 +12,7 @@ from .scenarios import get_order
 REPO = Path(__file__).resolve().parents[2]
 ORDER_JSON = Path(os.environ.get("ORDER_JSON", REPO / "src/data/order.json"))
 PUBLIC_DIR = Path(os.environ.get("PUBLIC_DIR", REPO / "public"))
-CORS_ORIGINS = os.environ.get("CORS_ORIGINS", "https://zerom22.github.io,http://localhost:5173").split(",")
+CORS_ORIGINS = os.environ.get("CORS_ORIGINS", "https://zerom22.github.io,http://localhost:5173,http://localhost:4173").split(",")
 
 # Fails at startup if a sum in order.json does not add up.
 SOURCE = SourceOrder.model_validate_json(ORDER_JSON.read_text(encoding="utf-8"))

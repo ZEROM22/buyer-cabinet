@@ -45,7 +45,7 @@ export function Totals({ order, onShowExcluded }: TotalsProps) {
         <div className={styles.invoice}>
           <ButtonLink
             variant="secondary"
-            href={invoiceHref(order.invoice)}
+            href={invoiceHref(order, order.invoice)}
             download={invoiceDownloadName(order.invoice)}
             icon={<Icon name="download" />}
           >
