@@ -31,7 +31,7 @@ src/
   styles/      tokens.css, base.css
 e2e/           Playwright tests
 backend/       FastAPI app: models, demo states, endpoints, pytest
-deploy/        systemd unit and nginx site for the API
+deploy/        Docker Compose file and Caddy block for the API
 docs/          STATUSES, ARCHITECTURE, DESIGN, DECISIONS, DEPLOY, BACKEND
 ```
 

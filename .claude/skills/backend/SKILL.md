@@ -13,12 +13,13 @@ What is built and a design for a full backend: `docs/BACKEND.md`. Keep it small:
 backend/
   requirements.txt       fastapi, uvicorn (pinned)
   requirements-dev.txt   + pytest, httpx2
+  Dockerfile             build from the repository root
   app/
     main.py              the app, CORS, routes under /api; reads ../src/data/order.json and ../public/
     models.py            Pydantic models with the same fields as src/data/types.ts, and the sum checks
     scenarios.py         the same five demo states as src/data/scenarios.ts
   tests/test_api.py
-deploy/                  systemd unit and nginx site
+deploy/                  Docker Compose file and Caddy block
 ```
 
 The data lives once, in `src/data/order.json`. A change to the demo states goes into both `scenarios` files.
@@ -47,4 +48,5 @@ cd backend; python -m venv .venv; .venv\Scripts\pip install -r requirements-dev.
 .venv\Scripts\uvicorn app.main:app --reload --port 8010
 ```
 
-On a server, uvicorn runs under systemd on `127.0.0.1` behind nginx. See the `deploy` skill and `docs/DEPLOY.md`.
+On a server, the API runs in one Docker container behind the server's Caddy. See the `deploy` skill and
+`docs/DEPLOY.md`.

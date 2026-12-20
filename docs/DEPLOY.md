@@ -30,38 +30,57 @@ Things to watch:
 
 ## The API on a server
 
-The page stays on GitHub Pages. The FastAPI app in `backend/` runs on a Debian server behind nginx. Ready-made
-files are in `deploy/`.
+The page stays on GitHub Pages. The FastAPI app in `backend/` runs in one Docker container on a server where Caddy
+already runs in Docker and serves other sites. Caddy gets the HTTPS certificate and passes requests for the API host
+to the container. Nothing is installed on the host, so removing the API leaves the server as it was.
+
+Files: `backend/Dockerfile`, `deploy/compose.yaml` and `deploy/Caddyfile.api`.
 
 1. **Look first.** Check what already runs, without changing anything:
 
    ```bash
-   sudo ss -ltnp                          # busy ports; pick a free one for the API (8010 by default)
-   ls /etc/nginx/sites-enabled/           # existing sites
-   python3 --version                      # 3.11 or newer
+   sudo ss -ltnp                                  # who holds ports 80 and 443
+   sudo docker ps                                 # the Caddy container and its compose project
+   sudo docker inspect <caddy> -f '{{range $k, $v := .NetworkSettings.Networks}}{{$k}} {{end}}'   # its networks
    ```
 
-2. **Code and a user.** Clone the repository to `/opt/buyer-cabinet` and give it to a system user with no shell:
+2. **Start the container.** It joins the Caddy network and publishes no ports:
 
    ```bash
-   sudo useradd --system --no-create-home --shell /usr/sbin/nologin buyer-cabinet
-   sudo git clone https://github.com/ZEROM22/buyer-cabinet.git /opt/buyer-cabinet
-   cd /opt/buyer-cabinet/backend
-   sudo python3 -m venv .venv && sudo .venv/bin/pip install -r requirements.txt
+   git clone --depth 1 https://github.com/ZEROM22/buyer-cabinet.git ~/buyer-cabinet
+   cd ~/buyer-cabinet/deploy
+   echo "PROXY_NETWORK=<caddy network>" > .env
+   sudo docker compose up -d --build
+   sudo docker exec <caddy> wget -qO- http://buyer-cabinet-api:8000/api/health   # {"status":"ok"}
    ```
 
-3. **Service.** Copy `deploy/buyer-cabinet-api.service` to `/etc/systemd/system/`, then run
-   `sudo systemctl daemon-reload` and `sudo systemctl enable --now buyer-cabinet-api`. Check it with
-   `curl http://127.0.0.1:8010/api/health`.
+3. **Add the Caddy block.** Copy the block from `deploy/Caddyfile.api` to the end of the existing Caddyfile and set
+   the host name. Without a domain, `api.<a-b-c-d>.sslip.io` resolves to the IP `a.b.c.d`. Check the result first,
+   then reload. A reload has no downtime, and Caddy keeps the old config if the new one is invalid.
 
-4. **nginx.** Copy `deploy/nginx-api.conf` to `/etc/nginx/sites-available/buyer-cabinet-api`, set `server_name`
-   and link it into `sites-enabled`. Then run `sudo nginx -t` and `sudo systemctl reload nginx`. Use reload, not
-   restart, so other sites keep serving. Leave other sites' files alone.
+   ```bash
+   sudo docker exec -i <caddy> caddy validate --adapter caddyfile --config /dev/stdin < Caddyfile
+   sudo docker exec -i <caddy> caddy reload --adapter caddyfile --config /dev/stdin < Caddyfile
+   ```
 
-5. **HTTPS.** Run `sudo certbot --nginx -d <server_name>`. Without a domain, a name like `<a-b-c-d>.sslip.io`
-   resolves to the IP `a.b.c.d` and can get a certificate.
+   Append to the file in place (`>>`) rather than replacing it. Docker mounts a single file by inode, so a
+   replaced file stays invisible to the running container. If the other site is deployed by copying its
+   Caddyfile, add the block to that copy too, or the next deploy removes it.
 
-6. **Update.** Run `cd /opt/buyer-cabinet && sudo git pull && sudo systemctl restart buyer-cabinet-api`.
+4. **Check.** `https://<api host>/api/health` returns `{"status":"ok"}`, and `/docs` shows the API. Also check
+   that the other sites still respond.
+
+5. **Update.** Run `cd ~/buyer-cabinet && git pull && cd deploy && sudo docker compose up -d --build`.
+
+6. **Remove.** Delete the block from the Caddyfile and reload Caddy, then:
+
+   ```bash
+   cd ~/buyer-cabinet/deploy && sudo docker compose down --rmi all
+   rm -rf ~/buyer-cabinet
+   ```
+
+   `sudo docker builder prune` also frees the build cache. It clears the cache of other projects too, which only
+   makes their next build slower.
 
 Server addresses, user names and keys stay out of the repository.
 

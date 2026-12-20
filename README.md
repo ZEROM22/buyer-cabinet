@@ -77,7 +77,7 @@ src/
 e2e/           browser tests
 public/        the sample invoice PDF
 backend/       FastAPI app that serves the same order and PDF
-deploy/        systemd and nginx files for running the API on a server
+deploy/        Docker Compose file and Caddy block for running the API on a server
 ```
 
 Data flows one way: `order.json` → `parseOrder` (throws if a sum does not add up) → `getOrder(state)` → functions in
@@ -170,7 +170,7 @@ python -m venv .venv
 .venv\Scripts\uvicorn app.main:app --reload --port 8010   # http://localhost:8010/docs
 ```
 
-How to run it on a server with systemd and nginx: [docs/DEPLOY.md](docs/DEPLOY.md).
+How to run it on a server in Docker behind Caddy: [docs/DEPLOY.md](docs/DEPLOY.md).
 [docs/BACKEND.md](docs/BACKEND.md) also describes how a full backend could work:
 
 - the supplier's accounting system stays the source of truth;

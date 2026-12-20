@@ -18,8 +18,10 @@ Full steps are in `docs/DEPLOY.md`.
 ## The API on a server
 
 - Steps are in `docs/DEPLOY.md`, and the files are in `deploy/`.
-- Look before changing anything: busy ports (`ss -ltnp`), existing nginx sites, the Python version.
-- If the server hosts other sites, add a separate nginx server block and leave theirs alone. Run `nginx -t`, then
-  `reload`, never `restart`.
-- The service runs as its own system user, bound to `127.0.0.1`.
+- Look before changing anything: busy ports (`ss -ltnp`), running containers, the Caddy config.
+- Install nothing on the host. The API is one container that joins the Caddy network and publishes no ports, so
+  `docker compose down --rmi all` removes it.
+- If the server hosts other sites, add one separate, marked block to the Caddyfile and leave the rest alone. Run
+  `caddy validate`, then `caddy reload`, never a restart. Append in place: a replaced file is not seen by the
+  running container.
 - Server addresses, user names and keys never go into the repository, including docs and commit messages.
