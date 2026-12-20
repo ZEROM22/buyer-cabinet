@@ -39,7 +39,7 @@ order. So the UI shows:
 | `shipped` | Заказ отгружен | The order has been handed to delivery | — |
 | `cancelled` | Заявка отменена | Off the linear track; model only, not shown in the demo | — |
 
-The stepper has 5 steps: Получена → Подбор товаров → Счёт → Сборка → Отгрузка. Each step is done, current or
+The stepper has 5 steps: Получена → Подбор → Счёт → Сборка → Отгрузка (short titles fit five columns). Each step is done, current or
 upcoming. The current step is marked not only by colour but by text and icon, and by `aria-current="step"`.
 
 ### Track 2. Payment (`PaymentStatus`)
@@ -103,8 +103,9 @@ items will simply be part of the first invoice.
 - The total includes matched items only: **131 786 ₽ for 9 of 10 items**.
 - A caption explains the total is not final and why: item 10 is still being matched; its cost will come as a separate
   invoice.
-- Item 10's row never shows "0 ₽", a bare "—" or error red. Price and sum are replaced by "Подбираем товар"; quantity
-  and unit are shown like any other row — they are part of the buyer's request.
+- Item 10's row never shows "0 ₽", a bare "—" or error red. Under the buyer's request it says "Подбираем товар" with a
+  clock icon; price and sum are replaced by "Не входит в итог и счёт" (after invoicing) or "Цена появится после
+  подбора" (before). Quantity and unit are shown like any other row — they are part of the buyer's request.
 - Before the invoice exists (`matching`), the sum of matched items is labelled "Предварительно" (preliminary) with a
   note that prices are fixed in the invoice.
 

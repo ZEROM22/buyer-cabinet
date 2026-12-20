@@ -1,6 +1,6 @@
 # Design: direction and tokens
 
-Status: **plan reviewed (stage 2)**. Produced with the `design-direction` process: draft → check against the brief and
+Status: **implemented (stage 3)**; the plan was reviewed in stage 2. Produced with the `design-direction` process: draft → check against the brief and
 templated defaults → revision (below, "Review"). Token values are implemented in `src/styles/tokens.css`; the
 screenshot check after the page is built (stage 3) may still adjust them — changes go to `docs/DECISIONS.md`.
 
