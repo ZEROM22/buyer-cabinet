@@ -1,7 +1,8 @@
 import { defineConfig, devices } from '@playwright/test'
 
 // Against a published site: BASE_URL=https://<owner>.github.io/buyer-cabinet/ npm run test:e2e
-const externalBaseURL = process.env.BASE_URL
+// The trailing slash matters: tests navigate to './', which resolves against the base path.
+const externalBaseURL = process.env.BASE_URL ? process.env.BASE_URL.replace(/\/?$/, '/') : undefined
 const localPort = 4173
 
 export default defineConfig({
