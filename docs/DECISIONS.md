@@ -68,3 +68,11 @@ buyer is Russian-speaking. The original brief is kept as `docs/BRIEF.ru.md` next
 `parseOrder` is a small hand-written validator (~60 lines) that narrows the JSON into a discriminated union
 `MatchedItem | PendingItem` and enforces the money invariants. A schema library for one file is not worth the
 dependency.
+
+## D-13. Visual system: Golos Text, ink header, pipe-orange accent, no shadows
+
+Golos Text has strong Cyrillic, the «₽» sign and tabular figures (`tnum`, checked in the font file). The palette comes
+from the subject — grey indoor PVC for the ground, outdoor sewer orange for the single accent — and every text pair
+was contrast-checked; the draft accent `#D4561C` failed with white text (4.08:1) and was darkened to `#C24E18`.
+Depth comes from the ink header and the tinted action block only; panels have 1 px borders and no shadows, to avoid
+the generic "card kit" look. Details and the specimen review: `docs/DESIGN.md`.
