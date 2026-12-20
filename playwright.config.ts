@@ -4,6 +4,8 @@ import { defineConfig, devices } from '@playwright/test'
 // The trailing slash matters: tests navigate to './', which resolves against the base path.
 const externalBaseURL = process.env.BASE_URL ? process.env.BASE_URL.replace(/\/?$/, '/') : undefined
 const localPort = 4173
+// Same base path as the build (vite.config.ts), so a fork under another repository name works too.
+const localBase = process.env.VITE_BASE ?? '/buyer-cabinet/'
 
 export default defineConfig({
   testDir: './e2e',
@@ -12,7 +14,7 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? 'github' : 'list',
   use: {
-    baseURL: externalBaseURL ?? `http://localhost:${localPort}/buyer-cabinet/`,
+    baseURL: externalBaseURL ?? `http://localhost:${localPort}${localBase}`,
     trace: 'retain-on-failure',
   },
   projects: [
@@ -23,7 +25,7 @@ export default defineConfig({
     ? undefined
     : {
         command: `npm run build && npm run preview -- --port ${localPort} --strictPort`,
-        url: `http://localhost:${localPort}/buyer-cabinet/`,
+        url: `http://localhost:${localPort}${localBase}`,
         reuseExistingServer: !process.env.CI,
         timeout: 120_000,
       },
