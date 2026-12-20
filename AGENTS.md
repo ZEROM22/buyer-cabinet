@@ -34,6 +34,7 @@ npm run build        # typecheck + build into dist/
 npm run preview      # serve dist/ locally
 npm test             # Vitest
 npm run test:e2e     # Playwright (builds and serves dist/ itself)
+$env:BASE_URL='https://zerom22.github.io/buyer-cabinet/'; npx playwright test   # e2e against the live site
 npm run lint
 ```
 

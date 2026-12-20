@@ -90,3 +90,11 @@ at 768 px the name column was too narrow to read.
 The first block does not carry a "Что от вас нужно" label; its heading answers the question directly: «Оплатите счёт
 DEMO-853933» or «От вас ничего не нужно: мы подбираем товары». One line fewer, and the buyer gets the answer from the
 heading alone.
+
+## D-16. axe-core in e2e, and the live site is tested after every deploy
+
+`@axe-core/playwright` scans each demo state for WCAG 2.2 A/AA violations; it catches contrast, naming and ARIA
+mistakes that are easy to miss by eye. After `deploy-pages`, a `verify-live` job runs the same Playwright suite with
+`BASE_URL` set to the deployed URL, so "opens over HTTPS without login and the PDF downloads" is checked on the real
+host, not only on `vite preview`.
+

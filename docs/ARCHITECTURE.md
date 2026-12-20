@@ -49,7 +49,7 @@ src/
   components/                Badge, ButtonLink (<a download>), Panel (<section aria-labelledby>)
   styles/  tokens.css, base.css
 public/  invoice-demo.pdf
-e2e/     PDF download, states, 320/375/1440 widths, keyboard
+e2e/     states, invoice/PDF, layout at 320–1440 px, axe (WCAG 2.2 AA), keyboard, console/network errors
 ```
 
 ## Code decisions

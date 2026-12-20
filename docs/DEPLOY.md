@@ -7,12 +7,14 @@ Live: https://zerom22.github.io/buyer-cabinet/
 1. `vite.config.ts` sets `base` to `/buyer-cabinet/` by default; `VITE_BASE=/` builds for a root-hosted site (VPS).
 2. Workflow `.github/workflows/deploy.yml`: on push to `main` (and on PRs, without deploying) it runs `npm ci` →
    lint → unit tests → Playwright e2e (which builds `dist/`) → `actions/upload-pages-artifact` →
-   `actions/deploy-pages`. Permissions: `pages: write`, `id-token: write`.
+   `actions/deploy-pages` → **`verify-live`**: the same e2e suite against the deployed URL. Permissions:
+   `pages: write`, `id-token: write` (the `verify-live` job only reads).
 3. One-time setup: Settings → Pages → Source: **GitHub Actions**. Via CLI:
    `gh api -X POST repos/{owner}/{repo}/pages -f build_type=workflow`.
-4. Verify in a private window: the page opens without signing in, every `?state=` works, the PDF downloads, the
-   network tab has no 404s. Or run the e2e suite against the live site:
-   `$env:BASE_URL='https://zerom22.github.io/buyer-cabinet/'; npm run test:e2e`.
+4. Verify as a stranger would: `verify-live` does it on every deploy — each Playwright test runs in a fresh browser
+   context with no cookies or login, which is what a private window gives. It checks every `?state=`, the PDF
+   download and its `application/pdf` type, and that no request returns 4xx/5xx (fonts, PDF). Locally:
+   `$env:BASE_URL='https://zerom22.github.io/buyer-cabinet/'; npx playwright test`.
 
 The repository is public, so the reviewer needs no extra access.
 
