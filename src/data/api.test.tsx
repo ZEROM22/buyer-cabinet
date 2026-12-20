@@ -46,7 +46,8 @@ describe('App with an API', () => {
       'href',
       `${API}/api/orders/853933/invoice.pdf?state=assembling`,
     )
-    expect(screen.getByText('Данные: API')).toBeInTheDocument()
+    const source = screen.getByRole('group', { name: 'Источник данных' })
+    expect(source.querySelector('[aria-current]')).toHaveTextContent('API')
   })
 
   it('opens the order given by ?order= and keeps it when the state changes', async () => {

@@ -23,7 +23,8 @@ description: How to test, with unit and component tests in Vitest, browser tests
 
 ## What must stay covered
 
-- Every state opens by its link, and the demo strip marks it.
+- Every state opens by its link, and the demo strip marks it: a link on wide screens, the list on phones.
+  Browser tests pick states with `pickState` and check them with `expectState`.
 - Both download buttons save a real PDF (`%PDF-`), and the server sends `application/pdf`.
 - Item 10 never shows `0 ₽`, `NaN`, `null` or an empty price.
 - No sideways scroll from 320 to 1440 px.

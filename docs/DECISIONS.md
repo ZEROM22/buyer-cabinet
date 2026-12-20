@@ -92,5 +92,8 @@ company details is «Покупатель», the term on Russian invoices, not �
 
 ## 17. The demo strip stays on top
 
-The strip is sticky, so states can be switched from anywhere on the page. On phones it is one low row that scrolls
-sideways.
+The strip is sticky, so states can be switched from anywhere on the page. On phones it is one low row with a native
+list of states: a row of five links would scroll sideways and hide most of them.
+
+The switch «Данные: Файл | API» on the right links each version to the other one in the same state. The other
+version's address comes from `VITE_OTHER_VERSION_URL` at build time; without it the strip only names the source.

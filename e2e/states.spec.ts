@@ -1,11 +1,11 @@
 import { expect, test } from '@playwright/test'
-import { demoStrip, invoiceLinks, LABELS, openState, PAY_TITLE, pendingItem, section, STATES, visibleText } from './fixtures'
+import { demoStrip, expectState, invoiceLinks, openState, pickState, PAY_TITLE, pendingItem, section, STATES, visibleText } from './fixtures'
 
 test.describe('demo states', () => {
   for (const state of STATES) {
     test(`${state} opens by its link`, async ({ page }) => {
       await openState(page, state)
-      await expect(demoStrip(page).getByRole('link', { name: LABELS[state] })).toHaveAttribute('aria-current', 'page')
+      await expectState(page, state)
       await expect(page).toHaveTitle(/^(Заявка|Заказ) № 853933 — /)
       await expect(page.locator('[aria-current="step"]')).toHaveCount(1)
     })
@@ -30,6 +30,14 @@ test.describe('demo states', () => {
     await expect(demoStrip(page)).toBeInViewport()
   })
 
+  test('the data source switch links to the other version in the same state', async ({ page }) => {
+    await openState(page, 'assembling')
+    const source = demoStrip(page).getByRole('group', { name: 'Источник данных' })
+    await expect(source.locator('[aria-current]')).toHaveText(/Файл|API/)
+    const other = source.getByRole('link')
+    if ((await other.count()) > 0) await expect(other).toHaveAttribute('href', /\?state=assembling$/)
+  })
+
   test('the link next to the sum shows only the items left out of it', async ({ page }) => {
     await openState(page, 'invoiced')
     await section(page, /Сумма счёта/).getByRole('link', { name: 'Показать' }).click()
@@ -41,7 +49,7 @@ test.describe('demo states', () => {
 
   test('the demo strip changes the URL, and Back returns', async ({ page }) => {
     await openState(page, 'invoiced')
-    await demoStrip(page).getByRole('link', { name: LABELS.shipped }).click()
+    await pickState(page, 'shipped')
     await expect(page).toHaveURL(/\?state=shipped$/)
     await expect(page.getByRole('heading', { level: 2, name: 'Заказ отгружен' })).toBeVisible()
     await page.goBack()

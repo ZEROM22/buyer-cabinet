@@ -12,7 +12,8 @@ the build job only.
 1. **build:**
    - `npm ci`, lint, unit tests;
    - browser tests, which also build `dist/`;
-   - a second build with `VITE_API_URL` into `dist/with-api/`;
+   - a second build with `VITE_API_URL` into `dist/with-api/`; each build gets the other's path in
+     `VITE_OTHER_VERSION_URL` for the data source switch;
    - upload `dist/` for Pages.
 2. **backend:** pytest for the API.
 3. **deploy:** `actions/deploy-pages`, once both jobs pass.

@@ -65,43 +65,94 @@
   color: var(--text-on-ink);
 }
 
-/* Where the data comes from: the API or the bundled file. Wide screens only, so the strip stays one row. */
-.source {
-  composes: muted from global;
-  display: none;
-  margin-left: auto;
-}
-
-@media (min-width: 1024px) {
-  .source {
-    display: block;
-  }
-}
-
 @media (hover: hover) and (pointer: fine) {
   .link:hover {
     border-color: var(--line-strong);
   }
 }
 
-/* Phones: one low row. The title stays, the states scroll sideways without a visible scrollbar. */
+.select {
+  display: none;
+}
+
+.select select {
+  min-height: 2.25rem;
+  max-width: 100%;
+  padding: 0 calc(var(--space-3) * 2 + 12px) 0 var(--space-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-control);
+  background: var(--surface)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%235a6872' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5 6 6.5l5-5'/%3E%3C/svg%3E")
+    no-repeat right var(--space-3) center;
+  appearance: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--text-s);
+  font-weight: var(--weight-strong);
+}
+
+/* Where the data comes from: the bundled file or the API, as a two-part switch. */
+.source {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-left: auto;
+}
+
+.sourceTitle {
+  composes: muted from global;
+  margin-right: var(--space-1);
+}
+
+.option {
+  display: inline-grid;
+  place-items: center;
+  min-height: 2.25rem;
+  padding: 0 var(--space-3);
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  color: var(--ink);
+  font-size: var(--text-s);
+  line-height: var(--leading-s);
+  text-decoration: none;
+}
+
+.option[aria-current] {
+  background: var(--surface);
+  border-color: var(--line-strong);
+  font-weight: var(--weight-strong);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  a.option:hover {
+    border-color: var(--line-strong);
+  }
+}
+
+/* Phones: one low row with the state list and the source switch. */
 @media (max-width: 767px) {
   .inner {
     flex-wrap: nowrap;
+    gap: var(--space-2);
   }
 
-  .list {
-    flex-wrap: nowrap;
-    min-width: 0;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-
-  .list::-webkit-scrollbar {
+  .title,
+  .list,
+  .sourceTitle {
     display: none;
   }
 
-  .list li {
-    flex: none;
+  .select {
+    display: block;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .select select {
+    width: 100%;
+  }
+
+  .option {
+    padding: 0 var(--space-2);
   }
 }

@@ -30,6 +30,9 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: Browser tests (build and serve dist/ themselves)
         run: npm run test:e2e
+        env:
+          # The data source switch links each version to the other one.
+          VITE_OTHER_VERSION_URL: /buyer-cabinet/with-api/
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
@@ -41,6 +44,7 @@ jobs:
         env:
           VITE_BASE: /buyer-cabinet/with-api/
           VITE_API_URL: https://api.135-148-148-113.sslip.io
+          VITE_OTHER_VERSION_URL: /buyer-cabinet/
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
