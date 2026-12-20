@@ -40,7 +40,7 @@ are identical: «Скачать счёт (PDF)».
 
 - **Button** — verb + object, up to three words: «Скачать счёт (PDF)». Not «ОК», «Подробнее», «Перейти».
 - **Status** — what the company is doing or the order's state: «Подбираем товары», «Счёт выставлен».
-- **"What we need"** — the heading answers the question: «Оплатите счёт DEMO-853933» or «Ничего — мы подбираем
+- **"What we need"** — the heading answers the question: «Оплатите счёт DEMO-853933» or «От вас ничего не нужно: мы подбираем
   товары». The second line says why and what comes next.
 - **Total caption** — what is included, what is not and why, what happens next.
 - **Training-data note** — one calm sentence: «Учебные данные: реквизиты вымышленные, счёт не для оплаты».

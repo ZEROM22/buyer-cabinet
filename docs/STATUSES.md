@@ -13,7 +13,8 @@ On the order page the buyer looks for answers to four questions, in this order:
 3. **What is done and what comes next?** — past and upcoming stages.
 4. **How much and when?** — the sum, what it includes, the shipping lead time.
 
-That is why the page opens with a "Что от вас нужно" (What we need from you) block, not with the stepper. The stepper
+That is why the page opens with a "what we need from you" block, not with the stepper. Its heading is the answer
+itself — «Оплатите счёт DEMO-853933» or «От вас ничего не нужно: мы подбираем товары» — so it needs no label above it. The stepper
 answers question 3.
 
 ## Two independent tracks
@@ -85,12 +86,12 @@ matched" at any stage. That is a normal state, not an error.
 
 | Stage + payment | Block heading (RU) | Action |
 |---|---|---|
-| `received` | Ничего — заявка принята | "We will source the items and email buyer@example.com when the invoice is ready" |
-| `matching` | Ничего — мы подбираем товары | "We will email buyer@example.com when the invoice is ready" |
+| `received` | От вас ничего не нужно: заявка принята | "We will source the items and email buyer@example.com when the invoice is ready" |
+| `matching` | От вас ничего не нужно: мы подбираем товары | "We will email buyer@example.com when the invoice is ready" |
 | `invoiced` + `awaiting` | Оплатите счёт DEMO-853933 | "Скачать счёт (PDF)" button, 131 786 ₽, "training, not payable" note |
-| `invoiced` + `paid` | Ничего — оплата получена | Not a demo state: payment moves the order to `assembling` |
-| `assembling` + `paid` | Ничего — собираем заказ | Lead time: up to 5–7 business days after payment (the longest across items) |
-| `shipped` | Ничего — заказ в пути | — |
+| `invoiced` + `paid` | От вас ничего не нужно: оплата получена | Not a demo state: payment moves the order to `assembling` |
+| `assembling` + `paid` | От вас ничего не нужно: собираем заказ | Lead time: up to 5–7 business days after payment (the longest across items) |
+| `shipped` | От вас ничего не нужно: заказ отгружен | "The order has been handed to delivery" |
 
 If any item is still being matched after the invoice was issued, the block has a second line: "Ещё в подборе:
 позиция 10 — Тройник DN160/110 45°, 4 шт. Выставим её отдельным счётом после подбора. Оплачивать её сейчас не

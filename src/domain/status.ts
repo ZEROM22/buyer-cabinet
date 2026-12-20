@@ -113,7 +113,7 @@ export function getNextAction(order: Order): NextAction {
     case 'received':
       return {
         kind: 'wait',
-        title: 'Ничего — заявка принята',
+        title: 'От вас ничего не нужно: заявка принята',
         text: `Подберём товары у поставщиков и сообщим на ${email}, когда счёт будет готов.`,
         showInvoice: false,
         pendingNote: null,
@@ -121,7 +121,7 @@ export function getNextAction(order: Order): NextAction {
     case 'matching':
       return {
         kind: 'wait',
-        title: 'Ничего — мы подбираем товары',
+        title: 'От вас ничего не нужно: мы подбираем товары',
         text: `Сообщим на ${email}, когда счёт будет готов.`,
         showInvoice: false,
         pendingNote: null,
@@ -130,7 +130,7 @@ export function getNextAction(order: Order): NextAction {
       if (order.payment === 'paid') {
         return {
           kind: 'wait',
-          title: 'Ничего — оплата получена',
+          title: 'От вас ничего не нужно: оплата получена',
           text: 'Передаём заказ в сборку.',
           showInvoice: true,
           pendingNote: note,
@@ -152,7 +152,7 @@ export function getNextAction(order: Order): NextAction {
       const lead = orderLeadTime(order)
       return {
         kind: 'wait',
-        title: 'Ничего — собираем заказ',
+        title: 'От вас ничего не нужно: собираем заказ',
         text: lead
           ? `Срок отгрузки — ${lead.text}: это самый долгий срок среди позиций.`
           : 'Сообщим, когда заказ будет отгружен.',
@@ -163,7 +163,7 @@ export function getNextAction(order: Order): NextAction {
     case 'shipped':
       return {
         kind: 'none',
-        title: 'Ничего — заказ отгружен',
+        title: 'От вас ничего не нужно: заказ отгружен',
         text: 'Заказ передан в доставку.',
         showInvoice: true,
         pendingNote: note,

@@ -68,7 +68,7 @@ describe('getNextAction', () => {
     for (const state of ['received', 'matching'] as const) {
       const action = getNextAction(getOrder(state))
       expect(action.kind).toBe('wait')
-      expect(action.title.startsWith('Ничего')).toBe(true)
+      expect(action.title.startsWith('От вас ничего не нужно')).toBe(true)
       expect(action.showInvoice).toBe(false)
       expect(action.pendingNote).toBeNull()
       expect(action.text).toContain('buyer@example.com')
@@ -85,7 +85,7 @@ describe('getNextAction', () => {
   it('shipped: nothing left to do', () => {
     const action = getNextAction(getOrder('shipped'))
     expect(action.kind).toBe('none')
-    expect(action.title).toBe('Ничего — заказ отгружен')
+    expect(action.title).toBe('От вас ничего не нужно: заказ отгружен')
   })
 
   it('only the invoiced + awaiting state asks the buyer to act', () => {
