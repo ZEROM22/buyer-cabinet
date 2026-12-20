@@ -17,6 +17,7 @@
   --text-muted: #5a6872;
   --text-on-ink: #ffffff;
   --header-muted: #a7b6bf;
+  --header-line: #4a5c67;
   --link: #1f5c96;
 
   /* States */
@@ -25,6 +26,8 @@
   --accent-ink: #9c3a0e;
   --accent-border: #efc2ab;
   --selection: #cfe0f5;
+  --demo-bg: #e7ebed;
+  --pending-row: #f7f8f9;
   --done-tint: #e5f1e9;
   --done-ink: #225c3a;
   --pending-tint: #eceff1;
