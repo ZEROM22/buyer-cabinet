@@ -76,3 +76,17 @@ from the subject — grey indoor PVC for the ground, outdoor sewer orange for th
 was contrast-checked; the draft accent `#D4561C` failed with white text (4.08:1) and was darkened to `#C24E18`.
 Depth comes from the ink header and the tinted action block only; panels have 1 px borders and no shadows, to avoid
 the generic "card kit" look. Details and the specimen review: `docs/DESIGN.md`.
+
+## D-14. Items: a table and a separate card list, not one table restyled
+
+From 960 px the items are a real `<table>` (caption, `th scope`, `tfoot` with the total). Below that they are an
+`<ol>` of cards, and CSS shows one of the two. Restyling table rows into cards breaks table semantics in some screen
+readers and needs a `data-label` on every cell; two small renderings of the same data are simpler and both stay
+accessible. The cost is duplicate markup (≈10 items), which is negligible. The breakpoint is 960 px, not 768 px:
+at 768 px the name column was too narrow to read.
+
+## D-15. The action heading is the answer
+
+The first block does not carry a "Что от вас нужно" label; its heading answers the question directly: «Оплатите счёт
+DEMO-853933» or «От вас ничего не нужно: мы подбираем товары». One line fewer, and the buyer gets the answer from the
+heading alone.

@@ -39,14 +39,14 @@ src/
     eta.ts (+ test)
     plural.ts (+ test)       «позиция / позиции / позиций» via Intl.PluralRules('ru')
   features/
-    OrderHeader/             request number, stage and payment badges, payer summary
-    NextAction/              "Что от вас нужно" + invoice button
+    OrderHeader/             request number, payer name, stage and payment badges
+    NextAction/              "what we need from you": the heading is the answer; primary invoice button when paying
     ProgressSteps/           processing stepper + matching bar
-    Positions/               table on desktop, cards on phone
+    Positions/               <table> from 960 px, <ol> of cards below (D-14)
     Totals/                  total, caveat about unmatched items, payment status, invoice
     Payer/                   buyer/payer details
-    DemoSwitcher/            demo state switcher (visually separate from the product)
-  components/                Badge, Button (incl. as <a>), Money, VisuallyHidden
+    DemoSwitcher/            demo state switcher (visually separate from the product) + useDemoState URL hook
+  components/                Badge, ButtonLink (<a download>), Panel (<section aria-labelledby>)
   styles/  tokens.css, base.css
 public/  invoice-demo.pdf
 e2e/     PDF download, states, 320/375/1440 widths, keyboard
@@ -54,8 +54,9 @@ e2e/     PDF download, states, 320/375/1440 widths, keyboard
 
 ## Code decisions
 
-- **No router.** One page. The demo state is read and written via `URLSearchParams` and `history.replaceState`
-  (plus `popstate`). Links to states are plain `<a href="?state=…">`.
+- **No router.** One page. The demo state is read from `URLSearchParams` and written with `history.pushState`, so
+  the browser's Back button steps through the states (`popstate`). Links to states are plain `<a href="?state=…">`:
+  they open in a new tab as usual, and a plain click switches without reloading.
 - **No state manager.** The only state is the selected demo scenario.
 - **Types from data.** `order.json` is passed through a narrow runtime check (`parseOrder`) so a data typo fails in a
   test, not on screen.
@@ -63,9 +64,8 @@ e2e/     PDF download, states, 320/375/1440 widths, keyboard
   under `/<repo>/`. The JSON field `invoice.url` (`/materials/...`) is not used verbatim — see `docs/DECISIONS.md`.
 - **Money** is never converted to roubles before formatting. `formatMoney(13178600)` → `131 786 ₽` (kopecks shown
   only when non-zero, matching the PDF where all amounts are whole).
-- **Responsive**: one markup; CSS decides table vs cards. A semantic `<table>`; below 768 px rows become cards via CSS
-  Grid with visible labels. If that turns out worse, a separate phone list component is acceptable (record it in
-  DECISIONS).
+- **Responsive**: a semantic `<table>` from 960 px and a separate `<ol>` of cards below it; CSS shows one of the two
+  (D-14). The page grid reorders blocks on phones with `order` while the wrappers use `display: contents`.
 
 ## Tests
 

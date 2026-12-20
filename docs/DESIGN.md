@@ -109,8 +109,12 @@ Desktop (≥ 1024 px):
 ```
 
 Phone (< 768 px), one column ordered by importance: header → action block with a full-width invoice button → total →
-stepper (vertical) → item cards (labelled: «8 шт. × 2 038 ₽», sum on the right, lead time) → payer. A bottom-pinned "131 786 ₽ · Скачать счёт" bar is an option if the button
-scrolls away; decide from screenshots in stage 3.
+stepper (vertical) → item cards (labelled: «8 шт. × 2 038 ₽», sum on the right, lead time) → payer. The bottom-pinned
+"131 786 ₽ · Скачать счёт" bar was not needed: on a phone the action block with the invoice button is the first thing
+under the header, and the total follows right after it.
+
+Tablet (768–959 px) keeps one column and item cards: at 768 px the six-column table left the product name ~260 px and
+wrapped every name onto four lines (stage 3 screenshot). The table starts at 960 px.
 
 ## Principles of this screen
 
