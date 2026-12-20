@@ -1,29 +1,33 @@
 import { expect, type Page } from '@playwright/test'
 
 export const STATES = ['received', 'matching', 'invoiced', 'assembling', 'shipped'] as const
-export type State = (typeof STATES)[number]
 
-/** Switcher labels and the document title suffix for each state (src/data/scenarios.ts, src/domain/status.ts). */
-export const STATE_LABEL: Record<State, string> = {
-  received: 'Заявка получена',
-  matching: 'Идёт подбор',
+/** Labels in the demo strip. */
+export const LABELS = {
+  received: 'Принята',
+  matching: 'Подбор',
   invoiced: 'Счёт выставлен',
-  assembling: 'Оплачено, сборка',
-  shipped: 'Отгружено',
+  assembling: 'Оплачена',
+  shipped: 'Отгружена',
 }
 
 export const PENDING_ITEM = 'Тройник DN160/110 45°'
+export const PAY_TITLE = 'Оплатите счёт № DEMO-853933'
 
-/** Opens a state by its link and waits until the page has rendered. */
-export async function openState(page: Page, state?: State) {
+export async function openState(page: Page, state?: (typeof STATES)[number]) {
   await page.goto(state ? `./?state=${state}` : './')
   await expect(page.getByRole('heading', { level: 1 })).toContainText('853933')
 }
 
-/** Visible text with NBSP / narrow NBSP normalised to plain spaces. */
-export async function visibleText(page: Page, selector = 'body'): Promise<string> {
-  const text = await page.locator(selector).innerText()
-  return text.replace(/[\u00a0\u202f]/g, ' ')
+/** Visible page text with non-breaking spaces turned into plain ones. */
+export async function visibleText(page: Page) {
+  return (await page.locator('body').innerText()).replace(/[\u00a0\u202f]/g, ' ')
 }
 
 export const invoiceLinks = (page: Page) => page.getByRole('link', { name: 'Скачать счёт (PDF)' })
+export const demoStrip = (page: Page) => page.getByRole('navigation', { name: 'Демо-состояние' })
+export const section = (page: Page, name: string | RegExp) => page.getByRole('region', { name })
+
+/** Item 10 as the user sees it: a table row on wide screens, a card on narrow ones. */
+export const pendingItem = (page: Page) =>
+  page.locator('tr, li').filter({ hasText: PENDING_ITEM }).filter({ visible: true })

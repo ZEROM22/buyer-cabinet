@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
-import { openState, STATE_LABEL, STATES } from './fixtures'
+import { demoStrip, LABELS, openState, STATES } from './fixtures'
 
 test.describe('accessibility', () => {
   for (const state of STATES) {
@@ -18,20 +18,19 @@ test.describe('keyboard', () => {
   test('skip link is the first stop and moves focus to the order', async ({ page }) => {
     await openState(page, 'invoiced')
     await page.keyboard.press('Tab')
-    const skip = page.getByRole('link', { name: 'Перейти к заявке' })
+    const skip = page.getByRole('link', { name: 'К содержимому' })
     await expect(skip).toBeFocused()
     await expect(skip).toBeInViewport()
     await page.keyboard.press('Enter')
     await expect(page.locator('main')).toBeFocused()
-    // The next Tab lands on the primary invoice button, not back in the header.
+    // The next Tab goes to the pay button, not back to the top.
     await page.keyboard.press('Tab')
     await expect(page.getByRole('link', { name: 'Скачать счёт (PDF)' }).first()).toBeFocused()
   })
 
   test('the state switcher works from the keyboard', async ({ page }) => {
     await openState(page, 'invoiced')
-    const switcher = page.getByRole('navigation', { name: 'Демо: состояние заявки' })
-    const target = switcher.getByRole('link', { name: STATE_LABEL.matching })
+    const target = demoStrip(page).getByRole('link', { name: LABELS.matching })
     for (let i = 0; i < 10 && !(await target.evaluate((el) => el === document.activeElement)); i += 1) {
       await page.keyboard.press('Tab')
     }
