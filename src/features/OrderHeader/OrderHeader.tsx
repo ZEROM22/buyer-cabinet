@@ -10,7 +10,7 @@ export function OrderHeader({ order }: { order: Order }) {
       <div className={styles.inner}>
         <div>
           <h1 className={styles.number}>Заявка № {order.number}</h1>
-          <p className={styles.payer}>{order.payer.name}</p>
+          <p className={styles.buyer}>{order.buyer.name}</p>
         </div>
         <dl className={styles.statuses}>
           <dt className="visually-hidden">Статус заявки</dt>

@@ -1,1 +1,1 @@
-export { Positions } from './Positions'
+export { Positions, type ItemFilter } from './Positions'

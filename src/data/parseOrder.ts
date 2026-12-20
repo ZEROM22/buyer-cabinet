@@ -1,4 +1,4 @@
-import type { Invoice, OrderItem, Payer, SourceOrder } from './types'
+import type { Invoice, OrderItem, Buyer, SourceOrder } from './types'
 
 type Json = Record<string, unknown>
 
@@ -60,17 +60,15 @@ function parseItem(raw: unknown, index: number): OrderItem {
   }
 }
 
-function parsePayer(raw: unknown): Payer {
-  const obj = object(raw, 'payer')
-  const [name, inn, kpp, address, email, note] = ['name', 'inn', 'kpp', 'address', 'email', 'note'].map((key) =>
-    text(obj, key, 'payer'),
-  )
-  return { name, inn, kpp, address, email, note }
+function parseBuyer(raw: unknown): Buyer {
+  const obj = object(raw, 'buyer')
+  const [name, inn, kpp, address, email] = ['name', 'inn', 'kpp', 'address', 'email'].map((key) => text(obj, key, 'buyer'))
+  return { name, inn, kpp, address, email }
 }
 
 function parseInvoice(raw: unknown): Invoice {
   const obj = object(raw, 'invoice')
-  return { number: text(obj, 'number', 'invoice'), filename: text(obj, 'filename', 'invoice'), note: text(obj, 'note', 'invoice') }
+  return { number: text(obj, 'number', 'invoice'), filename: text(obj, 'filename', 'invoice') }
 }
 
 /** Checks order.json and returns typed data. Any broken sum throws, so bad data fails a test, not the page. */
@@ -94,7 +92,7 @@ export function parseOrder(raw: unknown): SourceOrder {
   return {
     number: text(obj, 'number', 'root'),
     paid: obj.paymentStatus === 'paid',
-    payer: parsePayer(obj.payer),
+    buyer: parseBuyer(obj.buyer),
     invoice: parseInvoice(obj.invoice),
     items,
     totalKopecks,

@@ -28,7 +28,7 @@ function asPending({ id, clientName, quantity, unit }: OrderItem): OrderItem {
 
 /** Builds the order for a demo state. Only statuses change; names, quantities and prices come from order.json. */
 export function getOrder(stage: Stage, source: SourceOrder = SOURCE_ORDER): Order {
-  const order = { number: source.number, payer: source.payer, stage }
+  const order = { number: source.number, buyer: source.buyer, stage }
   switch (stage) {
     case 'received':
       return { ...order, payment: 'not_invoiced', invoice: null, items: source.items.map(asPending) }

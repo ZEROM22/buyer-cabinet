@@ -10,7 +10,7 @@ def as_pending(item) -> PendingItem:
 
 def get_order(source: SourceOrder, stage: Stage) -> Order:
     """Builds the order for a demo state. Only statuses change; names, quantities and prices stay as in order.json."""
-    base = {"number": source.number, "payer": source.payer, "stage": stage}
+    base = {"number": source.number, "buyer": source.buyer, "stage": stage}
     if stage == "received":
         return Order(**base, payment="not_invoiced", invoice=None, items=[as_pending(item) for item in source.items])
     if stage == "matching":

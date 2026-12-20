@@ -7,6 +7,8 @@
 }
 
 html {
+  /* Anchors land below the sticky demo strip. */
+  scroll-padding-top: 4rem;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   color-scheme: light;

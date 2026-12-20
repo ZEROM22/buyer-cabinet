@@ -49,6 +49,17 @@ describe('App', () => {
     expect(screen.getByText('Счёт появится после подбора товаров.')).toBeInTheDocument()
   })
 
+  it('shows only the items left out of the sum', () => {
+    const { container } = open('invoiced')
+    const rows = () => container.querySelectorAll('tbody tr')
+    expect(rows()).toHaveLength(10)
+    fireEvent.click(screen.getByRole('link', { name: 'Показать' }))
+    expect(rows()).toHaveLength(1)
+    expect(screen.getByRole('button', { name: /В подборе/ })).toHaveAttribute('aria-pressed', 'true')
+    fireEvent.click(screen.getByRole('button', { name: /Все/ }))
+    expect(rows()).toHaveLength(10)
+  })
+
   it('switches state from the demo strip and updates the URL', () => {
     open('invoiced')
     const demo = screen.getByRole('navigation', { name: 'Демо-состояние' })

@@ -22,7 +22,7 @@ test('phone: blocks go by importance, and the pay button is on the first screen'
     await top(page, /Сумма счёта/),
     await top(page, 'Этапы'),
     await top(page, /Товары/),
-    await top(page, 'Плательщик'),
+    await top(page, 'Покупатель'),
   ]
   expect(order).toEqual([...order].sort((a, b) => a - b))
   await expect(page.getByRole('link', { name: 'Скачать счёт (PDF)' }).first()).toBeInViewport()

@@ -16,7 +16,7 @@
 .page {
   max-width: var(--content-max);
   margin-inline: auto;
-  padding: var(--gutter);
+  padding: var(--gutter) var(--gutter) var(--space-12);
   display: grid;
   gap: var(--gutter);
 }
@@ -47,7 +47,7 @@
   order: 4;
 }
 
-.payer {
+.buyer {
   order: 5;
 }
 
@@ -55,34 +55,31 @@
 .totals,
 .progress,
 .positions,
-.payer {
+.buyer {
   min-width: 0;
 }
 
-/* Desktop: main column and aside on top, items full width below. */
+/* Desktop: main column and aside on top, items full width below.
+   The last panel of each column stretches, so both columns end on one line. */
 @media (min-width: 1024px) {
   .page {
     grid-template-columns: minmax(0, 1fr) var(--aside-width);
-    align-items: start;
   }
 
   .primary,
   .aside {
     display: grid;
+    grid-template-rows: auto 1fr;
     gap: var(--gutter);
     min-width: 0;
+  }
+
+  .progress > *,
+  .buyer > * {
+    height: 100%;
   }
 
   .positions {
     grid-column: 1 / -1;
   }
-}
-
-.footer {
-  max-width: var(--content-max);
-  margin-inline: auto;
-  padding: var(--space-2) var(--gutter) var(--space-12);
-  color: var(--text-muted);
-  font-size: var(--text-s);
-  line-height: var(--leading-s);
 }

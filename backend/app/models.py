@@ -45,19 +45,17 @@ class PendingItem(Model):
 Item = Annotated[MatchedItem | PendingItem, Field(discriminator="status")]
 
 
-class Payer(Model):
+class Buyer(Model):
     name: str
     inn: str
     kpp: str
     address: str
     email: str
-    note: str
 
 
 class Invoice(Model):
     number: str
     filename: str
-    note: str
 
 
 class SourceOrder(Model):
@@ -69,7 +67,7 @@ class SourceOrder(Model):
     processed_count: int
     total_count: int
     total_kopecks: NonNegativeInt
-    payer: Payer
+    buyer: Buyer
     invoice: Invoice
     items: list[Item]
 
@@ -91,6 +89,6 @@ class Order(Model):
     number: str
     stage: Stage
     payment: Payment
-    payer: Payer
+    buyer: Buyer
     invoice: Invoice | None
     items: list[Item]

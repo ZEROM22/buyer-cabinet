@@ -5,7 +5,7 @@ import { getDocumentTitle, getNextStep, getSteps } from './status'
 
 const next = (stage: Parameters<typeof getOrder>[0]) => {
   const step = getNextStep(getOrder(stage))
-  return { ...step, title: plain(step.title), text: plain(step.text), note: step.note && plain(step.note) }
+  return { ...step, title: plain(step.title), text: plain(step.text) }
 }
 
 describe('getSteps', () => {
@@ -32,25 +32,29 @@ describe('getNextStep', () => {
     for (const { stage } of DEMO_STATES) expect(next(stage).needsPayment).toBe(stage === 'invoiced')
   })
 
-  it('invoiced: amount, timing and a note about item 10', () => {
+  it('invoiced: amount, the items it covers and timing', () => {
     expect(next('invoiced')).toEqual({
       title: 'Оплатите счёт № DEMO-853933',
-      text: 'К оплате 131 786 ₽. Сборку начнём, когда поступит оплата. Банковский перевод идёт 1–3 рабочих дня.',
-      note: 'Позиция 10 (Тройник DN160/110 45°, 4 шт.) ещё в подборе. Её выставим отдельным счётом, оплачивать её сейчас не нужно.',
+      text: 'К оплате 131 786 ₽ за 9 из 10 позиций. Сборка начнётся после оплаты. Банковский перевод занимает 1–3 рабочих дня.',
       needsPayment: true,
     })
   })
 
-  it('assembling: the longest lead time, no note', () => {
-    expect(next('assembling')).toMatchObject({
-      text: 'Оплата получена. Отгрузим в течение 5–7 рабочих дней после оплаты.',
-      note: null,
-    })
+  it('invoiced and paid: the order goes to assembly', () => {
+    const order = { ...getOrder('invoiced'), payment: 'paid' as const }
+    expect(getNextStep(order)).toMatchObject({ title: 'Оплата получена', needsPayment: false })
   })
 
-  it('before the invoice: says where the invoice will come and adds no note', () => {
-    expect(next('received')).toMatchObject({ title: 'Заявка принята', note: null })
-    expect(next('matching').text).toBe('Счёт пришлём на buyer@example.com, когда закончим подбор.')
+  it('assembling: the longest lead time', () => {
+    expect(next('assembling').text).toBe('Срок отгрузки: 5–7 рабочих дней после оплаты.')
+  })
+
+  it('before the invoice: says where the invoice will come', () => {
+    expect(next('received')).toMatchObject({
+      title: 'Заявка принята',
+      text: 'Счёт придёт на buyer@example.com после подбора товаров.',
+    })
+    expect(next('matching').text).toBe('Счёт придёт на buyer@example.com после подбора.')
   })
 })
 

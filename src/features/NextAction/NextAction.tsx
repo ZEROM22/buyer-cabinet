@@ -25,10 +25,8 @@ export function NextAction({ order }: { order: Order }) {
           >
             Скачать счёт (PDF)
           </ButtonLink>
-          <p className={styles.muted}>{order.invoice.note}</p>
         </div>
       )}
-      {step.note && <p className={styles.note}>{step.note}</p>}
     </Panel>
   )
 }

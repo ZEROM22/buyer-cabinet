@@ -28,26 +28,24 @@ export interface PendingItem extends ItemBase {
 
 export type OrderItem = MatchedItem | PendingItem
 
-export interface Payer {
+export interface Buyer {
   name: string
   inn: string
   kpp: string
   address: string
   email: string
-  note: string
 }
 
 export interface Invoice {
   number: string
   filename: string
-  note: string
 }
 
 /** order.json after validation. */
 export interface SourceOrder {
   number: string
   paid: boolean
-  payer: Payer
+  buyer: Buyer
   invoice: Invoice
   items: OrderItem[]
   totalKopecks: number
@@ -58,7 +56,7 @@ export interface Order {
   number: string
   stage: Stage
   payment: Payment
-  payer: Payer
+  buyer: Buyer
   /** null until the invoice is issued. */
   invoice: Invoice | null
   items: OrderItem[]

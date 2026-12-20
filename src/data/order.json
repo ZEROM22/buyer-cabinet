@@ -5,18 +5,16 @@
   "totalCount": 10,
   "currency": "RUB",
   "totalKopecks": 13178600,
-  "payer": {
+  "buyer": {
     "name": "ООО Учебный покупатель",
     "inn": "0000000000",
     "kpp": "000000000",
     "address": "Учебный адрес, дом 0",
-    "email": "buyer@example.com",
-    "note": "Реквизиты вымышлены."
+    "email": "buyer@example.com"
   },
   "invoice": {
     "number": "DEMO-853933",
-    "filename": "invoice-demo.pdf",
-    "note": "Демонстрационный счёт, не для оплаты."
+    "filename": "invoice-demo.pdf"
   },
   "items": [
     {

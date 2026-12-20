@@ -8,10 +8,14 @@ import { PAYMENT_LABELS, PAYMENT_TONES } from '../../domain/status'
 import { getTotal } from '../../domain/totals'
 import styles from './Totals.module.css'
 
-export function Totals({ order }: { order: Order }) {
+interface TotalsProps {
+  order: Order
+  /** Shows only the items left out of the sum in the list. */
+  onShowExcluded: () => void
+}
+
+export function Totals({ order, onShowExcluded }: TotalsProps) {
   const total = getTotal(order)
-  // While payment is awaited, the first block already shows this note next to the main button.
-  const showInvoiceNote = order.payment !== 'awaiting'
 
   return (
     <Panel labelledBy="total-title">
@@ -20,7 +24,15 @@ export function Totals({ order }: { order: Order }) {
         {total.amount && <span className={styles.scope}>{total.scope}</span>}
       </h2>
       {total.amount && <p className={`${styles.amount} num`}>{total.amount}</p>}
-      <p className={styles.muted}>{total.note}</p>
+      {total.note && <p className={styles.muted}>{total.note}</p>}
+      {total.excluded && (
+        <p className={styles.muted}>
+          {total.excluded}.{' '}
+          <a href="#items-title" onClick={onShowExcluded}>
+            Показать
+          </a>
+        </p>
+      )}
 
       <dl className={styles.payment}>
         <dt>Оплата</dt>
@@ -39,7 +51,6 @@ export function Totals({ order }: { order: Order }) {
           >
             Скачать счёт (PDF)
           </ButtonLink>
-          {showInvoiceNote && <p className={styles.muted}>{order.invoice.note}</p>}
         </div>
       ) : (
         <p className={`${styles.muted} ${styles.invoice}`}>Счёт появится после подбора товаров.</p>

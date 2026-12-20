@@ -1,6 +1,6 @@
 import type { MatchedItem, Order, OrderItem, PendingItem } from '../data/types'
 import { formatMoney } from './money'
-import { countOf, OF_POSITIONS, plural, POSITION } from './plural'
+import { countOf, OF_POSITIONS } from './plural'
 
 export function splitItems(items: OrderItem[]) {
   return {
@@ -9,11 +9,25 @@ export function splitItems(items: OrderItem[]) {
   }
 }
 
-/** «позиция 10» or «позиции 7 и 10». */
-export function itemNumbers(items: { id: number }[]): string {
-  const ids = items.map((item) => item.id)
-  const list = ids.length > 1 ? `${ids.slice(0, -1).join(', ')} и ${ids.at(-1)}` : String(ids[0])
-  return `${plural(ids.length, POSITION)}\u00a0${list}`
+/** More groups than this turn into a count, so a long list does not flood the page. */
+const MAX_GROUPS = 5
+
+/** «№ 10», «№ 2, 5, 7–10». Three or more numbers in a row become a range. null if the list is too long. */
+export function formatItemIds(ids: number[]): string | null {
+  const sorted = [...ids].sort((a, b) => a - b)
+  const groups: string[] = []
+  for (let i = 0; i < sorted.length; i++) {
+    let end = i
+    while (end + 1 < sorted.length && sorted[end + 1] === sorted[end] + 1) end++
+    if (end - i >= 2) {
+      // Word joiners keep «7–10» on one line.
+      groups.push(`${sorted[i]}\u2060–\u2060${sorted[end]}`)
+      i = end
+    } else {
+      groups.push(String(sorted[i]))
+    }
+  }
+  return groups.length <= MAX_GROUPS ? `№\u00a0${groups.join(', ')}` : null
 }
 
 export interface Total {
@@ -22,34 +36,24 @@ export interface Total {
   scope: string
   /** null while nothing has a price. */
   amount: string | null
-  note: string
-  /** The sum can still grow: some items are not priced yet. */
-  canGrow: boolean
+  note: string | null
+  /** Which items the sum leaves out, or null if it covers them all. */
+  excluded: string | null
 }
 
 export function getTotal(order: Order): Total {
   const { matched, pending } = splitItems(order.items)
   const scope = `${matched.length} из ${countOf(order.items.length, OF_POSITIONS)}`
-  const amount = formatMoney(matched.reduce((sum, item) => sum + item.lineTotalKopecks, 0))
-  const canGrow = pending.length > 0
 
   if (matched.length === 0) {
-    return { label: 'Сумма', scope, amount: null, note: 'Рассчитаем после подбора.', canGrow }
+    return { label: 'Сумма', scope, amount: null, note: 'Сумма появится после подбора товаров.', excluded: null }
   }
-  if (!order.invoice) {
-    const rest = canGrow ? ` В подборе ещё ${countOf(pending.length, POSITION)}.` : ''
-    return { label: 'Предварительная сумма', scope, amount, note: `Цены зафиксируем в счёте.${rest}`, canGrow }
-  }
-  if (!canGrow) {
-    return { label: 'Сумма счёта', scope, amount, note: 'В счёт вошли все позиции заявки.', canGrow }
-  }
-  const one = pending.length === 1
-  const note =
-    `${capitalize(itemNumbers(pending))} ещё в подборе и в счёт не ${one ? 'вошла' : 'вошли'}. ` +
-    `${one ? 'Её' : 'Их'} выставим отдельным счётом, общая сумма заявки может вырасти.`
-  return { label: 'Сумма счёта', scope, amount, note, canGrow }
-}
 
-export function capitalize(text: string): string {
-  return text.charAt(0).toUpperCase() + text.slice(1)
+  const amount = formatMoney(matched.reduce((sum, item) => sum + item.lineTotalKopecks, 0))
+  const ids = formatItemIds(pending.map((item) => item.id))
+  const excluded = pending.length > 0 ? `Без учёта позиций в подборе: ${ids ?? `${pending.length} из ${order.items.length}`}` : null
+
+  return order.invoice
+    ? { label: 'Сумма счёта', scope, amount, note: null, excluded }
+    : { label: 'Предварительная сумма', scope, amount, note: 'Цены фиксируются в счёте.', excluded }
 }

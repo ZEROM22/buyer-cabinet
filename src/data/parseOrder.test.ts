@@ -18,8 +18,8 @@ describe('parseOrder', () => {
     expect(order.totalKopecks).toBe(13_178_600)
   })
 
-  it('reads payer and invoice', () => {
-    expect(order.payer.inn).toBe('0000000000')
+  it('reads buyer and invoice', () => {
+    expect(order.buyer.inn).toBe('0000000000')
     expect(order.invoice).toMatchObject({ number: 'DEMO-853933', filename: 'invoice-demo.pdf' })
     expect(order.paid).toBe(false)
   })

@@ -4,43 +4,87 @@ import type { MatchedItem, Order, OrderItem } from '../../data/types'
 import { formatEta } from '../../domain/eta'
 import { formatMoney, formatQuantity } from '../../domain/money'
 import { countOf, POSITION } from '../../domain/plural'
-import { getTotal } from '../../domain/totals'
+import { getTotal, splitItems } from '../../domain/totals'
 import styles from './Positions.module.css'
 
-/** The buyer's wording on top, the matched product below, joined by a line. */
+export type ItemFilter = 'all' | 'matched' | 'pending'
+
+interface PositionsProps {
+  order: Order
+  filter: ItemFilter
+  onFilter: (filter: ItemFilter) => void
+}
+
+/** The matched product first, the buyer's wording under it. */
 function Product({ item }: { item: OrderItem }) {
   return (
     <>
-      <p className={styles.request}>В заявке: {item.clientName}</p>
       {item.status === 'matched' ? (
-        <p className={styles.offer}>
+        <p className={styles.name}>
           {item.supplierName} <span className={styles.sku}>арт.&nbsp;{item.supplierSku}</span>
         </p>
       ) : (
-        <p className={`${styles.offer} ${styles.searching}`}>
+        <p className={`${styles.name} ${styles.searching}`}>
           <Icon name="clock" size={16} />
-          Подбираем товар
+          Идёт подбор товара
         </p>
       )}
+      <p className={styles.request}>В заявке: {item.clientName}</p>
     </>
   )
 }
 
 const eta = (item: MatchedItem) => (item.shippingEta ? formatEta(item.shippingEta) : 'Уточняется')
 
-export function Positions({ order }: { order: Order }) {
+export function Positions({ order, filter, onFilter }: PositionsProps) {
   const total = getTotal(order)
-  // Before the invoice, a pending item simply has no price yet. After it, the item is left out of the invoice.
-  const noPrice = order.invoice ? 'Не входит в счёт' : 'Цена после подбора'
+  const { matched, pending } = splitItems(order.items)
+  // The filter only makes sense when both kinds of items are present.
+  const filters = matched.length > 0 && pending.length > 0
+  const shown = filters ? { all: order.items, matched, pending }[filter] : order.items
+  // Before the invoice a pending item simply has no price yet. After it, the item is left out of the invoice.
+  const noPrice = order.invoice ? 'Не входит в счёт' : 'Цена уточняется'
+
+  const options: { value: ItemFilter; label: string; count: number }[] = [
+    { value: 'all', label: 'Все', count: order.items.length },
+    { value: 'matched', label: 'Подобраны', count: matched.length },
+    { value: 'pending', label: 'В подборе', count: pending.length },
+  ]
 
   return (
     <Panel labelledBy="items-title" flush>
-      <h2 id="items-title" className={styles.heading}>
-        Товары <span className={styles.count}>{countOf(order.items.length, POSITION)}</span>
-      </h2>
+      <div className={styles.top}>
+        <h2 id="items-title" className={styles.heading}>
+          Товары <span className={styles.count}>{countOf(order.items.length, POSITION)}</span>
+        </h2>
+        {filters && (
+          <div className={styles.filters} role="group" aria-label="Показать товары">
+            {options.map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                className={styles.filter}
+                aria-pressed={filter === option.value}
+                onClick={() => onFilter(option.value)}
+              >
+                {option.label} <span className="num">{option.count}</span>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
 
       {/* Wide screens get the table, narrow ones the cards; CSS shows one of them. */}
       <table className={styles.table}>
+        {/* Fixed widths: the columns stay in place when the filter changes the rows. */}
+        <colgroup>
+          <col className={styles.colIndex} />
+          <col />
+          <col className={styles.colQuantity} />
+          <col className={styles.colPrice} />
+          <col className={styles.colSum} />
+          <col className={styles.colEta} />
+        </colgroup>
         <thead>
           <tr>
             <th scope="col">№</th>
@@ -52,7 +96,7 @@ export function Positions({ order }: { order: Order }) {
           </tr>
         </thead>
         <tbody>
-          {order.items.map((item) => (
+          {shown.map((item) => (
             <tr key={item.id} className={item.status === 'pending' ? styles.pendingRow : undefined}>
               <td className={`${styles.index} num`}>{item.id}</td>
               <td>
@@ -63,12 +107,12 @@ export function Positions({ order }: { order: Order }) {
                 <>
                   <td className={`${styles.number} num`}>{formatMoney(item.unitPriceKopecks)}</td>
                   <td className={`${styles.number} ${styles.sum} num`}>{formatMoney(item.lineTotalKopecks)}</td>
-                  <td className={styles.muted}>{eta(item)}</td>
+                  <td className={styles.eta}>{eta(item)}</td>
                 </>
               ) : (
                 <>
                   <td colSpan={2} className={`${styles.number} ${styles.muted}`}>{noPrice}</td>
-                  <td className={styles.muted}>Уточняется</td>
+                  <td className={`${styles.eta} ${styles.muted}`}>Уточняется</td>
                 </>
               )}
             </tr>
@@ -82,7 +126,7 @@ export function Positions({ order }: { order: Order }) {
             {total.amount ? (
               <>
                 <td className={`${styles.number} ${styles.footSum} num`}>{total.amount}</td>
-                <td className={styles.muted}>{total.canGrow ? 'Может вырасти' : null}</td>
+                <td />
               </>
             ) : (
               <td colSpan={2} className={styles.muted}>
@@ -94,7 +138,7 @@ export function Positions({ order }: { order: Order }) {
       </table>
 
       <ol className={styles.cards}>
-        {order.items.map((item) => (
+        {shown.map((item) => (
           <li key={item.id} className={`${styles.card} ${item.status === 'pending' ? styles.pendingRow : ''}`}>
             <p className={styles.muted}>Позиция {item.id}</p>
             <Product item={item} />

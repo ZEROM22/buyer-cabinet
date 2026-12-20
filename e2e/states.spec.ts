@@ -16,12 +16,27 @@ test.describe('demo states', () => {
     await expect(section(page, PAY_TITLE)).toBeVisible()
     const total = section(page, /Сумма счёта/)
     await expect(total).toContainText('131\u00a0786\u00a0₽')
-    await expect(total).toContainText('Позиция 10 ещё в подборе')
+    await expect(total).toContainText('Без учёта позиций в подборе: №\u00a010')
   })
 
   test('an unknown state opens the default one', async ({ page }) => {
     await page.goto('./?state=nope')
     await expect(section(page, PAY_TITLE)).toBeVisible()
+  })
+
+  test('the demo strip stays on screen while the page scrolls', async ({ page }) => {
+    await openState(page, 'invoiced')
+    await page.mouse.wheel(0, 2000)
+    await expect(demoStrip(page)).toBeInViewport()
+  })
+
+  test('the link next to the sum shows only the items left out of it', async ({ page }) => {
+    await openState(page, 'invoiced')
+    await section(page, /Сумма счёта/).getByRole('link', { name: 'Показать' }).click()
+    const items = section(page, /Товары/)
+    await expect(items.getByRole('button', { name: /В подборе/ })).toHaveAttribute('aria-pressed', 'true')
+    await expect(items.locator('tbody tr, ol > li').filter({ visible: true })).toHaveCount(1)
+    await expect(pendingItem(page)).toBeInViewport()
   })
 
   test('the demo strip changes the URL, and Back returns', async ({ page }) => {
@@ -43,7 +58,7 @@ test.describe('item 10 is never free or broken', () => {
       expect(text).not.toMatch(/(?<!\d)0 ₽/)
       expect(text).not.toMatch(/NaN|undefined|null|Infinity/)
       await expect(pendingItem(page)).toHaveCount(1)
-      await expect(pendingItem(page)).toContainText('Подбираем товар')
+      await expect(pendingItem(page)).toContainText('Идёт подбор товара')
       await expect(pendingItem(page)).not.toContainText('₽')
     })
   }
@@ -51,7 +66,7 @@ test.describe('item 10 is never free or broken', () => {
   test('after the invoice it is marked as left out', async ({ page }) => {
     await openState(page, 'invoiced')
     await expect(pendingItem(page)).toContainText('Не входит в счёт')
-    await expect(section(page, PAY_TITLE)).toContainText('оплачивать её сейчас не нужно')
+    await expect(section(page, PAY_TITLE)).toContainText('за 9 из 10 позиций')
   })
 })
 

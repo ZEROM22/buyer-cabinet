@@ -1,7 +1,6 @@
 import type { Order, Payment, Stage } from '../data/types'
 import { longestEta } from './eta'
-import { formatQuantity } from './money'
-import { capitalize, getTotal, itemNumbers, splitItems } from './totals'
+import { getTotal, splitItems } from './totals'
 
 export const STAGES: Stage[] = ['received', 'matching', 'invoiced', 'assembling', 'shipped']
 
@@ -47,58 +46,41 @@ export function getSteps(order: Order) {
 export interface NextStep {
   title: string
   text: string
-  /** Shown while payment is awaited: items still being matched are not part of this invoice. */
-  note: string | null
   /** The buyer has to act: pay the invoice. */
   needsPayment: boolean
 }
 
-function pendingNote(order: Order): string | null {
-  const { pending } = splitItems(order.items)
-  if (pending.length === 0) return null
-  const one = pending.length === 1
-  const what = one
-    ? `Позиция\u00a0${pending[0].id} (${pending[0].clientName}, ${formatQuantity(pending[0].quantity, pending[0].unit)})`
-    : capitalize(itemNumbers(pending))
-  return `${what} ещё в подборе. ${one ? 'Её' : 'Их'} выставим отдельным счётом, оплачивать ${one ? 'её' : 'их'} сейчас не нужно.`
-}
-
 /** The first block on the page: what happens now and whether the buyer has to act. */
 export function getNextStep(order: Order): NextStep {
-  const email = order.payer.email
+  const email = order.buyer.email
   switch (order.stage) {
     case 'received':
-      return { title: 'Заявка принята', text: `Подберём товары и пришлём счёт на ${email}.`, note: null, needsPayment: false }
+      return { title: 'Заявка принята', text: `Счёт придёт на ${email} после подбора товаров.`, needsPayment: false }
     case 'matching':
-      return {
-        title: 'Подбираем товары',
-        text: `Счёт пришлём на ${email}, когда закончим подбор.`,
-        note: null,
-        needsPayment: false,
-      }
-    case 'invoiced':
+      return { title: 'Идёт подбор товаров', text: `Счёт придёт на ${email} после подбора.`, needsPayment: false }
+    case 'invoiced': {
       if (order.payment === 'paid') {
-        return { title: 'Оплата получена', text: 'Передаём заказ в сборку.', note: null, needsPayment: false }
+        return { title: 'Оплата получена', text: 'Заказ передан в сборку.', needsPayment: false }
       }
+      const total = getTotal(order)
+      // Name the scope only when some items are left out of the invoice.
+      const scope = total.excluded ? ` за ${total.scope}` : ''
       return {
         title: `Оплатите счёт №\u00a0${order.invoice?.number}`,
-        text:
-          `К оплате ${getTotal(order).amount}. Сборку начнём, когда поступит оплата. ` +
-          'Банковский перевод идёт 1–3 рабочих дня.',
-        note: pendingNote(order),
+        text: `К оплате ${total.amount}${scope}. Сборка начнётся после оплаты. Банковский перевод занимает 1–3 рабочих дня.`,
         needsPayment: true,
       }
+    }
     case 'assembling': {
       const eta = longestEta(order.items)
       return {
-        title: 'Собираем заказ',
-        text: eta ? `Оплата получена. Отгрузим в течение ${eta}.` : 'Оплата получена. Сообщим, когда отгрузим заказ.',
-        note: null,
+        title: 'Идёт сборка заказа',
+        text: eta ? `Срок отгрузки: ${eta}.` : 'Срок отгрузки уточняется.',
         needsPayment: false,
       }
     }
     case 'shipped':
-      return { title: 'Заказ отгружен', text: 'Заказ передан в доставку.', note: null, needsPayment: false }
+      return { title: 'Заказ отгружен', text: 'Заказ передан в доставку.', needsPayment: false }
   }
 }
 
