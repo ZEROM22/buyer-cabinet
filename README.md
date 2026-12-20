@@ -6,6 +6,8 @@ matched, what it costs, what to do next and where to get the invoice.
 
 **Demo:** https://zerom22.github.io/buyer-cabinet/
 
+**API:** https://api.135-148-148-113.sslip.io/docs
+
 The page has five states, and each one has its own link:
 [received](https://zerom22.github.io/buyer-cabinet/?state=received) ·
 [matching](https://zerom22.github.io/buyer-cabinet/?state=matching) ·
@@ -159,7 +161,7 @@ The page reads static JSON, so it needs no server. `backend/` holds a small Fast
 
 - `GET /api/orders/853933?state=…` returns the order for a demo state, in the same shape the page uses;
 - `GET /api/orders/853933/invoice.pdf` returns the PDF;
-- `/docs` has interactive API docs.
+- `/docs` has interactive API docs: https://api.135-148-148-113.sslip.io/docs.
 
 Pydantic models check the same sums as the page's parser, so broken data stops the app at startup. To run it:
 

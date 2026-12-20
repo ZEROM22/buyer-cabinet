@@ -24,4 +24,5 @@ Full steps are in `docs/DEPLOY.md`.
 - If the server hosts other sites, add one separate, marked block to the Caddyfile and leave the rest alone. Run
   `caddy validate`, then `caddy reload`, never a restart. Append in place: a replaced file is not seen by the
   running container.
-- Server addresses, user names and keys never go into the repository, including docs and commit messages.
+- User names, keys and the server's host name never go into the repository, including docs and commit messages.
+  The only server address in the repo is the public API link in README.md and docs/DEPLOY.md.

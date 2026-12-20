@@ -4,6 +4,8 @@
 
 Live: https://zerom22.github.io/buyer-cabinet/
 
+API: https://api.135-148-148-113.sslip.io/docs
+
 [`.github/workflows/deploy.yml`](../.github/workflows/deploy.yml) runs on every push to `main`. Pull requests run
 the build job only.
 
@@ -82,7 +84,8 @@ Files: `backend/Dockerfile`, `deploy/compose.yaml` and `deploy/Caddyfile.api`.
    `sudo docker builder prune` also frees the build cache. It clears the cache of other projects too, which only
    makes their next build slower.
 
-Server addresses, user names and keys stay out of the repository.
+User names, keys and the server's own host name stay out of the repository. The public API address is the only
+one listed.
 
 To host the page itself on the server as well, build it with `$env:VITE_BASE='/'; npm run build` and serve
 `dist/` as static files.
