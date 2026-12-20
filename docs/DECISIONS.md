@@ -1,100 +1,78 @@
-# Decision log
+# Decisions
 
-Short entries: decision, why, what was rejected. New decisions go at the end; old ones are not rewritten — if a
-decision changes, add a new entry referencing the old one.
+Each entry says what was decided, why, and what was not chosen.
 
-## D-01. Vite + React + TypeScript, no SSR
+## 1. Vite, React and TypeScript, no server rendering
 
-One page, static data, no SEO. A Vite build is a set of static files that open over HTTPS on any host without a
-server. Next.js rejected: no need for server rendering or routing, and building and publishing get more complex.
+One page with static data. A Vite build is a set of static files that any host can serve over HTTPS. Next.js was
+not chosen: there is nothing to render on a server and no routing.
 
-## D-02. CSS Modules + custom properties instead of Tailwind and shadcn/ui
+## 2. CSS Modules and CSS variables, no UI kit
 
-Visual quality is graded. The stock Tailwind + shadcn look is instantly recognisable and pulls towards a templated
-result. Tokens in one file and modules next to components give full control, few dependencies and code that is easy
-for a reviewer to read.
+All colours and sizes are variables in one file, and each component has its own CSS module. This gives full control
+over the look and adds no dependencies. Tailwind with shadcn/ui was not chosen because the result looks like every
+other site built with it.
 
-## D-03. Money as integer kopecks, formatted in one place
+## 3. Money in whole kopecks
 
-The data is already in kopecks (`unitPriceKopecks`, `lineTotalKopecks`, `totalKopecks`). Floating-point arithmetic on
-roubles introduces rounding errors. Formatting via `Intl.NumberFormat('ru-RU')` in `domain/money.ts`.
+The data is already in kopecks. Decimal roubles in JavaScript lead to rounding errors, so the code adds whole
+numbers and divides by 100 only when printing.
 
-## D-04. Two tracks: processing and payment
+## 4. Processing and payment are two tracks
 
-See `docs/STATUSES.md`. A single track breaks on the partial invoice (9 of 10), which is the training order itself.
+See [STATUSES.md](STATUSES.md). One combined chain breaks on a partial invoice (9 of 10 items), and the sample order
+is exactly that.
 
-## D-05. Demo states via `?state=` plus a visible switcher
+## 5. Demo states in the URL, with a strip above the page
 
-Each state has its own link and can be opened directly, including by the reviewing agent. The switcher is visually
-separate from the cabinet so it does not look like part of the product. Rejected: switcher without URL (cannot share a
-link); separate pages (duplication).
+Each state has its own link and can be shared. The strip looks different from the page, so nobody takes it for part
+of the product. A switcher without links was not chosen because a state could not be shared.
 
-## D-06. Invoice is a static file in `public/`, linked with `download`
+## 6. The invoice is a static PDF with a download link
 
-The button is `<a href="{BASE_URL}invoice-demo.pdf" download="DEMO-853933.pdf">`: works without JavaScript or a
-server. `order.json` has `invoice.url: "/materials/invoice-demo.pdf"`; on GitHub Pages the site lives under `/<repo>/`
-and a root-absolute path would miss it, so the path is built from `BASE_URL` and the file name from
-`invoice.filename`. iOS Safari may ignore `download` and open the PDF in its viewer, from where it can be saved —
-acceptable.
+The button is a plain `<a href download>`, so it works without JavaScript. iOS Safari may open the PDF in its viewer
+instead, where it can still be saved.
 
-## D-07. Primary hosting: GitHub Pages via Actions
+## 7. GitHub Pages
 
-Code and demo in one place, publishing reproducible from `.github/workflows/deploy.yml` on every push to `main`, free
-HTTPS, no cold starts like free PaaS tiers. The VPS is a fallback and the place for the backend (D-08), see
-`docs/DEPLOY.md`.
+Code and demo live in one place. Every push deploys, and HTTPS is free. Free app hosting tiers fall asleep and wake
+slowly, so they were not chosen.
 
-## D-08. Backend only after the mandatory part
+## 8. No made-up data
 
-The brief says the grade is not lowered without a backend. Order: frontend and publishing first; then, time
-permitting, FastAPI in `backend/` deployed to the VPS. The server architecture is described in `docs/BACKEND.md`
-either way.
+The data has no stage dates, manager contacts or online payment. The page does not invent them: there are no fake
+dates, phone numbers or a "Pay online" button.
 
-## D-09. No invented dates, contacts or actions
+## 9. The first block's heading is the answer
 
-The data has no stage dates, no manager contacts and no online payment method. The UI does not make them up: stages
-without dates, no "Pay online" button, no "Contact your manager" with a fake phone number.
+The heading says what to do («Оплатите счёт № DEMO-853933») or what is happening («Подбираем товары»). A label such
+as "What we need from you" above it would add a line and say nothing new.
 
-## D-10. oxlint instead of ESLint
+## 10. The buyer's wording is shown above the matched product
 
-The current Vite template ships oxlint; it is fast and covers the rules we need (React hooks, TypeScript).
+The supplier often names a product differently from the buyer. Each item shows «В заявке: …» in small grey text and
+the product under it, joined by a line. Column headers such as "You asked / We offer" were not chosen because they
+read like chat. «В заявке» is the term used in procurement.
 
-## D-11. English for code and docs, Russian for the UI
+## 11. A table and a separate card list
 
-The repository (code, comments, tests, docs, skills, commits) is in English; the product UI is in Russian because the
-buyer is Russian-speaking. The original brief is kept as `docs/BRIEF.ru.md` next to its translation.
+From 960 px the items are a real table, and below that they are a list of cards. Both are rendered, and CSS shows
+one. At 768 px the six-column table left the name column too narrow to read.
 
-## D-12. Runtime check of `order.json` without zod
+## 12. Few dependencies
 
-`parseOrder` is a small hand-written validator (~60 lines) that narrows the JSON into a discriminated union
-`MatchedItem | PendingItem` and enforces the money invariants. A schema library for one file is not worth the
-dependency.
+- **Runtime:** React, React DOM and the Golos Text font.
+- **Icons:** the page needs three, so they are inline SVG paths copied from Lucide instead of a package.
+- **Tests:** axe-core is the one dependency added only for tests, because it catches accessibility issues that are
+  easy to miss by eye.
 
-## D-13. Visual system: Golos Text, ink header, pipe-orange accent, no shadows
+## 13. Browser tests run against the live site
 
-Golos Text has strong Cyrillic, the «₽» sign and tabular figures (`tnum`, checked in the font file). The palette comes
-from the subject — grey indoor PVC for the ground, outdoor sewer orange for the single accent — and every text pair
-was contrast-checked; the draft accent `#D4561C` failed with white text (4.08:1) and was darkened to `#C24E18`.
-Depth comes from the ink header and the tinted action block only; panels have 1 px borders and no shadows, to avoid
-the generic "card kit" look. Details and the specimen review: `docs/DESIGN.md`.
+After each deploy, CI runs the same Playwright tests against the published URL. This checks the real host: the page
+opens without sign-in, and the PDF downloads.
 
-## D-14. Items: a table and a separate card list, not one table restyled
+## 14. Golos Text, a dark header and one accent colour
 
-From 960 px the items are a real `<table>` (caption, `th scope`, `tfoot` with the total). Below that they are an
-`<ol>` of cards, and CSS shows one of the two. Restyling table rows into cards breaks table semantics in some screen
-readers and needs a `data-label` on every cell; two small renderings of the same data are simpler and both stay
-accessible. The cost is duplicate markup (≈10 items), which is negligible. The breakpoint is 960 px, not 768 px:
-at 768 px the name column was too narrow to read.
-
-## D-15. The action heading is the answer
-
-The first block does not carry a "Что от вас нужно" label; its heading answers the question directly: «Оплатите счёт
-DEMO-853933» or «От вас ничего не нужно: мы подбираем товары». One line fewer, and the buyer gets the answer from the
-heading alone.
-
-## D-16. axe-core in e2e, and the live site is tested after every deploy
-
-`@axe-core/playwright` scans each demo state for WCAG 2.2 A/AA violations; it catches contrast, naming and ARIA
-mistakes that are easy to miss by eye. After `deploy-pages`, a `verify-live` job runs the same Playwright suite with
-`BASE_URL` set to the deployed URL, so "opens over HTTPS without login and the PDF downloads" is checked on the real
-host, not only on `vite preview`.
-
+Golos Text has good Cyrillic, the «₽» sign and digits of equal width. The accent is the orange of outdoor sewer
+pipes, and only the pay button and the pay block use it. The first orange, `#D4561C`, failed the contrast check
+with white text (4.08:1), so it was darkened to `#C24E18`. Details are in [DESIGN.md](DESIGN.md).

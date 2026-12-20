@@ -1,76 +1,64 @@
-# Frontend architecture
+# Architecture
+
+A static single-page app. There is no server: the data is a JSON file bundled into the build, and the invoice is a
+PDF in `public/`.
 
 ## Data flow
 
 ```
-order.json ──► parseOrder ──► scenarios.ts ──► Order (typed order for the selected demo state)
-                                   ▲                    │
-                    ?state=… ──────┘                    ▼
-                                         domain/* (pure functions)
-                                         • money: formatMoney, sumKopecks
-                                         • totals: total, K of N, is the total final
-                                         • status: stepper steps, payment view, "what we need from you"
-                                         • eta: order lead time = the longest across matched items
-                                                   │
-                                                   ▼
-                                         features/* (page sections) ──► components/* (shared parts)
+order.json → parseOrder → getOrder(state) → domain/* → features/* → components/*
 ```
 
-- One data source: `getOrder(state)` in `src/data/`. Today it reads JSON synchronously. With a backend
-  (`docs/BACKEND.md`) it becomes `fetch('/api/orders/853933')` returning the same `Order` type; components do not change.
-- `domain/` never imports React. Everything the review grades ("correctness of data and sums", "statuses") lives there
-  and is unit-tested.
-- Components receive computed values and strings; they do not calculate anything themselves.
+1. `data/parseOrder.ts` checks `order.json` and returns typed data. It throws if:
+   - a line total is not price × quantity;
+   - the order total is not the sum of the lines;
+   - an unmatched item has a price;
+   - two items share an id.
+2. `data/scenarios.ts` builds the order for a demo state. It changes statuses only.
+3. `domain/` holds plain functions with no React. They turn the order into what the page shows: labels, the sum and
+   its note, the steps and the next step. All business rules live here, and unit tests cover them.
+4. `features/` are the page sections. They show what `domain/` returns and compute nothing themselves.
+5. `components/` are small shared parts: Badge, ButtonLink, Panel, Icon.
 
-## Structure
+## Files
 
 ```
 src/
-  main.tsx, App.tsx          entry point, reads ?state=, page layout
+  App.tsx              page layout, the demo state, the document title
   data/
-    order.json               copy of ../Материалы/order.json, never edited by hand
-    types.ts                 Order, OrderItem (MatchedItem | PendingItem), ProcessingStage, PaymentStatus, DemoState
-    parseOrder.ts (+ test)   raw JSON → Order with runtime checks
-    scenarios.ts (+ test)    DEMO_STATES, getOrder(state), parseDemoState
+    order.json         the sample order
+    types.ts           Stage, Payment, OrderItem (matched | pending), Order
+    parseOrder.ts      checks order.json
+    scenarios.ts       demo states, getOrder(state)
+    assets.ts          invoice link built from Vite's BASE_URL
   domain/
-    money.ts (+ test)        kopecks → string; sum
-    totals.ts (+ test)
-    status.ts (+ test)       steps(order), payment view, nextAction(order)
-    eta.ts (+ test)
-    plural.ts (+ test)       «позиция / позиции / позиций» via Intl.PluralRules('ru')
-  features/
-    OrderHeader/             request number, payer name, stage and payment badges
-    NextAction/              "what we need from you": the heading is the answer; primary invoice button when paying
-    ProgressSteps/           processing stepper + matching bar
-    Positions/               <table> from 960 px, <ol> of cards below (D-14)
-    Totals/                  total, caveat about unmatched items, payment status, invoice
-    Payer/                   buyer/payer details
-    DemoSwitcher/            demo state switcher (visually separate from the product) + useDemoState URL hook
-  components/                Badge, ButtonLink (<a download>), Panel (<section aria-labelledby>)
-  styles/  tokens.css, base.css
-public/  invoice-demo.pdf
-e2e/     states, invoice/PDF, layout at 320–1440 px, axe (WCAG 2.2 AA), keyboard, console/network errors
+    money.ts           formatMoney: whole kopecks → "131 786 ₽"
+    plural.ts          Russian plural forms
+    eta.ts             shipping time text, the longest one in the order
+    totals.ts          the sum, its label and note
+    status.ts          labels, steps, the next step, the page title
+  features/            OrderHeader, NextAction, ProgressSteps, Totals, Payer, Positions, DemoSwitcher
+  components/          Badge, ButtonLink, Panel, Icon
+  styles/              tokens.css, base.css
+e2e/                   Playwright tests
 ```
 
-## Code decisions
+## Choices in the code
 
-- **No router.** One page. The demo state is read from `URLSearchParams` and written with `history.pushState`, so
-  the browser's Back button steps through the states (`popstate`). Links to states are plain `<a href="?state=…">`:
-  they open in a new tab as usual, and a plain click switches without reloading.
-- **No state manager.** The only state is the selected demo scenario.
-- **Types from data.** `order.json` is passed through a narrow runtime check (`parseOrder`) so a data typo fails in a
-  test, not on screen.
-- **Invoice link** is built as `` `${import.meta.env.BASE_URL}${invoice.filename}` ``: on GitHub Pages the site lives
-  under `/<repo>/`. The JSON field `invoice.url` (`/materials/...`) is not used verbatim — see `docs/DECISIONS.md`.
-- **Money** is never converted to roubles before formatting. `formatMoney(13178600)` → `131 786 ₽` (kopecks shown
-  only when non-zero, matching the PDF where all amounts are whole).
-- **Responsive**: a semantic `<table>` from 960 px and a separate `<ol>` of cards below it; CSS shows one of the two
-  (D-14). The page grid reorders blocks on phones with `order` while the wrappers use `display: contents`.
+- **No router and no state library.** The only state is the demo state. It lives in the URL (`?state=`), so each
+  state has a link and the Back button works.
+- **Money stays in whole kopecks.** It is divided by 100 only when printed, in `formatMoney`.
+- **The invoice link uses `BASE_URL`.** On GitHub Pages the site lives under `/buyer-cabinet/`, so a path that
+  starts at the root would miss the file.
+- **Table and cards are two pieces of markup.** CSS shows the table from 960 px and the cards below that. Turning
+  table rows into cards with CSS breaks the table for screen readers.
+- **On phones the blocks are reordered by importance.** The page grid uses `display: contents` on the column
+  wrappers and `order` on the blocks.
 
 ## Tests
 
-| Level | What |
-|---|---|
-| Unit (Vitest) | sum of 9 lines = 13 178 600 = `totalKopecks`; each line = price × quantity; "131 786 ₽" format; plural forms; stepper and "what we need" for every demo state; unknown `?state` → default |
-| Components (Testing Library) | an item being matched never shows "0", "NaN" or an empty price; the invoice button is a link with `download` and the correct `href` |
-| E2E (Playwright) | clicking "Скачать счёт" yields a PDF download (`%PDF` header); every `?state=` opens; no horizontal scroll at 320 and 375 px; Tab reaches the invoice button and the switcher |
+| Level | Tool | What |
+|---|---|---|
+| Unit | Vitest | The parser, money, plurals, shipping time, the sum, steps, the next step |
+| Component | Testing Library | Every state renders, invoice links, no «0 ₽», the demo strip |
+| Browser | Playwright | States, PDF download, layout from 320 to 1440 px, axe checks, keyboard, console errors |

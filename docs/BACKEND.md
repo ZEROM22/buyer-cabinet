@@ -1,69 +1,60 @@
-# Server side: proposed architecture
+# Backend: a possible design
 
-The prototype does not need a backend. This document describes how it would look in production and which slice of it
-is implemented in `backend/` (a minimal FastAPI app) if time allows.
+The page works without a server. This is how a real backend for it could look.
 
 ## Role
 
-The company's accounting system (1C or similar) stays the source of truth for requests, matching and invoices. The
-cabinet backend is a **buyer-facing layer**: it stores a read-optimised projection of each order, serves it over an
-API with access checks, serves invoices, and maps internal accounting statuses to the buyer statuses from
-`docs/STATUSES.md`.
+The supplier's accounting system (1C or similar) stays the source of truth for orders, matching and invoices. The
+backend is a layer for buyers:
+
+- it keeps a copy of each order that is quick to read;
+- it serves the order through an API after checking access;
+- it turns internal accounting statuses into the statuses in [STATUSES.md](STATUSES.md).
 
 ```
-Accounting system ──(webhook / scheduled sync)──► Ingest ──► PostgreSQL ──► API (FastAPI) ──► SPA
-                                                        │
-                             S3 storage (invoice PDFs) ◄─┘──► short-lived download URL
+Accounting system ──(webhook or scheduled sync)──► Sync ──► PostgreSQL ──► API ──► this page
+                                                     │
+                       File storage (invoice PDFs) ◄─┴──► short-lived download link
 ```
 
 ## Stack
 
-| What | Choice | Why |
+| Part | Choice | Why |
 |---|---|---|
-| API | FastAPI + Pydantic v2 | Typed schemas → OpenAPI → generated frontend types; quick to write |
-| DB | PostgreSQL | Orders, items, status history, invoices; JSONB for raw accounting payloads |
-| Migrations | Alembic | |
-| Files | S3-compatible storage | Invoice PDFs served via short-lived signed URLs, not through the API |
-| Background jobs | a queue (RQ, Celery or arq) | Ingesting accounting changes, emailing the buyer on status changes |
-| Tests | pytest + httpx | |
+| API | FastAPI with Pydantic | Typed models give an OpenAPI schema, and frontend types can be generated from it |
+| Database | PostgreSQL | Orders, items, status history and invoices; JSONB for raw accounting data |
+| Migrations | Alembic | The standard tool for SQLAlchemy |
+| Files | S3-compatible storage | PDFs are served by signed links, not through the API |
+| Background jobs | A small queue, such as arq or RQ | Syncing from accounting and emailing buyers about changes |
+| Tests | pytest with httpx | |
 
-## Data (simplified)
+## Data
 
-- `organizations` (buyer, payer: INN, KPP, address), `users` (email sign-in), `memberships` (user ↔ organization,
-  role `viewer` / `accountant` / `admin`).
-- `orders` (number, organization, `processing_stage`, `payment_status`, total in kopecks, version).
-- `order_items` (line number, buyer's requested item, supplier product, SKU, quantity, unit, price and line total in
-  kopecks, lead time, `status`).
-- `order_events` — status change log with timestamps; it powers a dated timeline that the prototype lacks.
-- `invoices` (number, order, amount, items, S3 key, payment status). One order can have several invoices: the main
-  one for 9 items and an additional one for item 10.
+- `organizations` (company details), `users` (sign-in by email), `memberships` (user ↔ organization, with a role:
+  viewer, accountant or admin).
+- `orders` (number, organization, stage, payment status, version).
+- `order_items` (line number, the buyer's wording, product, SKU, quantity, unit, price and line total in kopecks,
+  shipping time, status).
+- `order_events`: a log of status changes with timestamps. It would give the stages real dates.
+- `invoices` (number, order, amount, items, file key, payment status). One order can have several invoices: here the
+  main one for 9 items and a later one for item 10.
 
-Amounts are stored as `bigint` kopecks. The order total is never stored without a check: on ingest it is compared with
-the sum of the lines.
+Money is stored as `bigint` kopecks. During sync, the order total is checked against the sum of its lines.
 
 ## API
 
-| Method | Path | What |
+| Method | Path | Returns |
 |---|---|---|
 | GET | `/api/orders` | Orders of the user's organizations |
-| GET | `/api/orders/{number}` | The order in the shape the frontend consumes (same `Order` type) |
-| GET | `/api/orders/{number}/invoices/{invoiceNumber}/pdf` | 302 to a short-lived S3 URL; in the prototype — `FileResponse` with `Content-Disposition: attachment` |
+| GET | `/api/orders/{number}` | One order, in the same shape as the frontend's `Order` type |
 | GET | `/api/orders/{number}/events` | Status history |
-| POST | `/internal/sync/orders` | Ingest from the accounting system (separate auth: mTLS or HMAC signature) |
+| GET | `/api/orders/{number}/invoices/{invoice}/pdf` | A redirect to a short-lived file link |
+| POST | `/internal/sync/orders` | Updates from accounting, with its own signed authentication |
 
-## Access control
+## Access
 
-- A user sees only orders of organizations they belong to. Checked on every request, invoice downloads included:
-  `order.organization_id ∈ memberships(user)`.
-- The order number (853933) is guessable and cannot be an access key. Unauthorized requests get 404, not 403, so the
-  existence of an order is not disclosed.
-- Sign-in: email magic link or the company's OAuth; session in an httpOnly cookie, CSRF token for mutating requests.
-- The internal sync endpoint is not reachable from the internet without a signature.
-
-## Implemented in the prototype (`backend/`, if time allows)
-
-- `GET /api/orders/853933?state=…` — the same JSON as the frontend scenarios (scenario logic ported 1:1, sums checked
-  by a Pydantic validator).
-- `GET /api/orders/853933/invoice.pdf` — the training PDF with `Content-Disposition: attachment`.
-- pytest: total = sum of lines = 13 178 600; unknown order → 404.
-- Run: `uvicorn app.main:app --reload`. The frontend switches to the API via `VITE_API_URL`.
+- A user sees only the orders of organizations they belong to. Every request checks this, including PDF downloads.
+- Order numbers are easy to guess, so a number is never a key. A request for someone else's order gets 404, not
+  403, so it does not reveal that the order exists.
+- Sign-in is by an email link or the company's SSO. The session is an httpOnly cookie, and changes need a CSRF token.
+- The sync endpoint is not open to the internet without a signature.
