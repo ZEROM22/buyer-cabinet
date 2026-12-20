@@ -35,6 +35,12 @@ jobs:
         with:
           name: playwright-report
           path: test-results/
+      # The second version of the page loads the order and the invoice from the API.
+      - name: Build the API version into dist/with-api/
+        run: npx vite build --outDir dist/with-api --emptyOutDir
+        env:
+          VITE_BASE: /buyer-cabinet/with-api/
+          VITE_API_URL: https://api.135-148-148-113.sslip.io
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
@@ -81,10 +87,14 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - name: E2E against the live site
+      - name: Browser tests against the live site
         run: npx playwright test
         env:
           BASE_URL: ${{ needs.deploy.outputs.page_url }}
+      - name: Browser tests against the live site with the API
+        run: npx playwright test
+        env:
+          BASE_URL: ${{ needs.deploy.outputs.page_url }}with-api/
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
