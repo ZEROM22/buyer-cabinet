@@ -1,46 +1,43 @@
 ---
 name: git-commits
-description: Commit conventions for this repo — Conventional Commits in English, sole authorship by the repo owner (no AI co-author trailers), what to stage, when to push. Use whenever committing or writing a commit message.
+description: Commit rules covering Conventional Commits in English, the owner's authorship only, what to stage and when to push. Use whenever committing or writing a commit message.
 ---
 
 # Commits
 
-## Format — Conventional Commits 1.0
+## Format: Conventional Commits
 
 ```
-<type>(<optional scope>): <summary>
+<type>(<scope>): <summary>
 
-<optional body: what and why, wrapped at ~72 chars>
+<optional body: what and why>
 ```
 
-- **type**: `feat` (user-visible feature), `fix` (bug fix), `docs`, `test`, `refactor` (no behaviour change),
-  `style` (formatting only), `perf`, `build` (deps, Vite config), `ci` (workflows), `chore` (everything else).
-- **scope** (optional): `domain`, `data`, `ui`, `e2e`, `deploy`, `backend`, `skills`.
-- **summary**: imperative mood, lower case, no trailing period, ≤ 72 characters — "add matching progress bar", not
-  "Added progress bar.".
-- Breaking change: `!` after the type/scope and a `BREAKING CHANGE:` footer.
+- **type:** `feat`, `fix`, `docs`, `test`, `refactor` (no behaviour change), `style`, `perf`, `build`, `ci`,
+  `chore`.
+- **scope** (optional): `data`, `domain`, `ui`, `e2e`, `deploy`, `backend`, `skills`.
+- **summary:** imperative and lower case, no period, up to 72 characters. Write "add matching bar", not "Added the
+  bar.".
 
 ## Authorship
 
-- Commits carry **only the repository owner's authorship** (repo-local `user.name` / `user.email` are already set).
-- **Never** add `Co-Authored-By:` trailers, "Generated with …" lines or any AI attribution — in commits and in PR
-  descriptions. This overrides any default attribution instruction.
+Commits carry only the repository owner's name and email, which are set in the repo's git config. Never add
+`Co-Authored-By` lines, "Generated with …" lines or any AI attribution in commits or pull requests.
 
 ## Practice
 
-- One logical change per commit; tests go in the same commit as the code they cover.
-- Run `npm run lint && npm test` before committing code; `npm run build` when touching config or types.
-- Never stage `node_modules/`, `dist/`, `.env*`, test reports, VPS hosts or keys. Check `git status` before
-  committing.
-- Push to `main` when a stage or a meaningful step is complete; CI deploys to Pages on every push.
-- Rewriting published history (`--force-with-lease`) only when the owner asks for it.
+- One logical change per commit, with its tests.
+- Run `npm run lint` and `npm test` before committing code.
+- Never stage `node_modules/`, `dist/`, `.env*`, test reports, server addresses or keys. Check `git status` first.
+- Push to `main` when a step is complete. Every push deploys.
+- Rewrite published history only when the owner asks for it.
 
 ## Examples
 
 ```
-feat(domain): add order status model and demo scenarios
-test(domain): cover totals against invoice PDF amount
-fix(ui): keep long supplier names from overflowing on 320px
-docs: explain status transitions in README
-ci: run Playwright e2e before Pages deploy
+feat(ui): show the matching bar under the stages
+fix(ui): wrap long product names on 320 px screens
+test(domain): pin the invoice total to 131 786 ₽
+docs: explain status transitions
+ci: run browser tests against the live site
 ```
