@@ -28,9 +28,10 @@ export const STEP_ORDER: readonly Exclude<ProcessingStage, 'cancelled'>[] = [
   'shipped',
 ]
 
+/** Short on purpose: five columns must fit the main column without wrapping. */
 const STEP_TITLES: Record<Exclude<ProcessingStage, 'cancelled'>, string> = {
-  received: 'Заявка получена',
-  matching: 'Подбор товаров',
+  received: 'Получена',
+  matching: 'Подбор',
   invoiced: 'Счёт',
   assembling: 'Сборка',
   shipped: 'Отгрузка',
