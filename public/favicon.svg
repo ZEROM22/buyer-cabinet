@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Three item rows: two matched, one still being matched. Colours from tokens.css. -->
+  <rect x="0.5" y="0.5" width="31" height="31" rx="7" fill="#17252e" stroke="#ffffff" stroke-opacity="0.2"/>
+  <rect x="7.5" y="7.5" width="17" height="4" rx="2" fill="#ffffff"/>
+  <rect x="7.5" y="14" width="17" height="4" rx="2" fill="#ffffff"/>
+  <rect x="7.5" y="20.5" width="10" height="4" rx="2" fill="#e0713a"/>
+</svg>
