@@ -1,185 +1,107 @@
-import type { Order, PaymentStatus, PendingItem, ProcessingStage } from '../data/types'
-import { orderLeadTime } from './eta'
+import type { Order, Payment, Stage } from '../data/types'
+import { longestEta } from './eta'
 import { formatQuantity } from './money'
-import { getTotals, getTotalsView, itemNumberList } from './totals'
+import { capitalize, getTotal, itemNumbers, splitItems } from './totals'
 
-/** Buyer-facing stage names (badges, page title). Source: docs/STATUSES.md. */
-export const STAGE_LABELS: Record<ProcessingStage, string> = {
-  received: 'Заявка получена',
-  matching: 'Подбираем товары',
+export const STAGES: Stage[] = ['received', 'matching', 'invoiced', 'assembling', 'shipped']
+
+export const STAGE_LABELS: Record<Stage, string> = {
+  received: 'Заявка принята',
+  matching: 'Подбор товаров',
   invoiced: 'Счёт выставлен',
-  assembling: 'Собираем заказ',
+  assembling: 'Сборка заказа',
   shipped: 'Заказ отгружен',
-  cancelled: 'Заявка отменена',
 }
 
-export const PAYMENT_LABELS: Record<PaymentStatus, string> = {
-  not_invoiced: 'Счёт ещё не выставлен',
-  awaiting: 'Ожидает оплаты',
-  paid: 'Оплачено',
-}
-
-/** The linear processing track; `cancelled` is off-track. */
-export const STEP_ORDER: readonly Exclude<ProcessingStage, 'cancelled'>[] = [
-  'received',
-  'matching',
-  'invoiced',
-  'assembling',
-  'shipped',
-]
-
-/** Short on purpose: five columns must fit the main column without wrapping. */
-const STEP_TITLES: Record<Exclude<ProcessingStage, 'cancelled'>, string> = {
-  received: 'Получена',
+/** Short titles: five steps must fit in one row. */
+const STEP_TITLES: Record<Stage, string> = {
+  received: 'Принята',
   matching: 'Подбор',
   invoiced: 'Счёт',
   assembling: 'Сборка',
   shipped: 'Отгрузка',
 }
 
-export type StepState = 'done' | 'current' | 'upcoming'
-
-export interface Step {
-  stage: Exclude<ProcessingStage, 'cancelled'>
-  title: string
-  state: StepState
-  /** Short progress note under the title, e.g. "9 из 10 подобрано". */
-  detail: string | null
+export const PAYMENT_LABELS: Record<Payment, string> = {
+  not_invoiced: 'Счёт не выставлен',
+  awaiting: 'Ожидает оплаты',
+  paid: 'Оплачено',
 }
 
-/** Stepper model: steps before the current stage are done, the current one is current, the rest upcoming. */
-export function getSteps(order: Order): Step[] {
-  const currentIndex = order.stage === 'cancelled' ? -1 : STEP_ORDER.indexOf(order.stage)
-  const { matched, totalCount } = getTotals(order)
+export const PAYMENT_TONES = { not_invoiced: 'neutral', awaiting: 'action', paid: 'done' } as const
 
-  return STEP_ORDER.map((stage, index) => {
-    const state: StepState =
-      currentIndex === -1 ? 'upcoming' : index < currentIndex ? 'done' : index === currentIndex ? 'current' : 'upcoming'
+export type StepState = 'done' | 'current' | 'upcoming'
+
+export function getSteps(order: Order) {
+  const current = STAGES.indexOf(order.stage)
+  const { matched } = splitItems(order.items)
+  return STAGES.map((stage, index) => {
+    const state: StepState = index < current ? 'done' : index === current ? 'current' : 'upcoming'
     let detail: string | null = null
-    if (stage === 'matching' && state !== 'upcoming') detail = `${matched.length} из ${totalCount} подобрано`
-    if (stage === 'invoiced' && order.invoice && state !== 'upcoming') detail = order.invoice.number
+    if (state !== 'upcoming' && stage === 'matching') detail = `${matched.length} из ${order.items.length}`
+    if (state !== 'upcoming' && stage === 'invoiced') detail = order.invoice?.number ?? null
     return { stage, title: STEP_TITLES[stage], state, detail }
   })
 }
 
-export type PaymentTone = 'neutral' | 'action' | 'done'
-
-export interface PaymentView {
-  status: PaymentStatus
-  label: string
-  tone: PaymentTone
-}
-
-export function getPaymentView(order: Order): PaymentView {
-  const tone: PaymentTone = order.payment === 'paid' ? 'done' : order.payment === 'awaiting' ? 'action' : 'neutral'
-  return { status: order.payment, label: PAYMENT_LABELS[order.payment], tone }
-}
-
-export type NextActionKind = 'pay' | 'wait' | 'none'
-
-export interface NextAction {
-  /** `pay` — the buyer must act; `wait` — the company is working; `none` — nothing left to do. */
-  kind: NextActionKind
-  /** Answers "do I need to do anything?" */
+export interface NextStep {
   title: string
-  /** Why, and what happens next. */
   text: string
-  showInvoice: boolean
-  /** Present when some items are still being matched after the invoice was issued. */
-  pendingNote: string | null
+  /** Shown while payment is awaited: items still being matched are not part of this invoice. */
+  note: string | null
+  /** The buyer has to act: pay the invoice. */
+  needsPayment: boolean
 }
 
-/** "Ещё в подборе: позиция 10 — Тройник DN160/110 45°, 4 шт." */
-function pendingNote(pending: PendingItem[], payment: PaymentStatus): string {
-  const listed =
-    pending.length === 1
-      ? `позиция\u00a0${pending[0].id} — ${pending[0].clientName}, ${formatQuantity(pending[0].quantity, pending[0].unit)}`
-      : `позиции ${itemNumberList(pending)}`
-  const pronoun = pending.length === 1 ? 'её' : 'их'
-  const later = `Выставим ${pronoun} отдельным счётом после подбора.`
-  const notNow = payment === 'awaiting' ? ` Оплачивать ${pronoun} сейчас не нужно.` : ''
-  // A unit like «шт.» already ends the sentence; avoid «шт..».
-  const end = listed.endsWith('.') ? '' : '.'
-  return `Ещё в подборе: ${listed}${end} ${later}${notNow}`
+function pendingNote(order: Order): string | null {
+  const { pending } = splitItems(order.items)
+  if (pending.length === 0) return null
+  const one = pending.length === 1
+  const what = one
+    ? `Позиция\u00a0${pending[0].id} (${pending[0].clientName}, ${formatQuantity(pending[0].quantity, pending[0].unit)})`
+    : capitalize(itemNumbers(pending))
+  return `${what} ещё в подборе. ${one ? 'Её' : 'Их'} выставим отдельным счётом, оплачивать ${one ? 'её' : 'их'} сейчас не нужно.`
 }
 
-/** "What we need from you" — derived from both tracks (docs/STATUSES.md). */
-export function getNextAction(order: Order): NextAction {
-  const { pending } = getTotals(order)
-  const note = order.invoice && pending.length > 0 ? pendingNote(pending, order.payment) : null
+/** The first block on the page: what happens now and whether the buyer has to act. */
+export function getNextStep(order: Order): NextStep {
   const email = order.payer.email
-
   switch (order.stage) {
     case 'received':
-      return {
-        kind: 'wait',
-        title: 'От вас ничего не нужно: заявка принята',
-        text: `Подберём товары у поставщиков и сообщим на ${email}, когда счёт будет готов.`,
-        showInvoice: false,
-        pendingNote: null,
-      }
+      return { title: 'Заявка принята', text: `Подберём товары и пришлём счёт на ${email}.`, note: null, needsPayment: false }
     case 'matching':
       return {
-        kind: 'wait',
-        title: 'От вас ничего не нужно: мы подбираем товары',
-        text: `Сообщим на ${email}, когда счёт будет готов.`,
-        showInvoice: false,
-        pendingNote: null,
+        title: 'Подбираем товары',
+        text: `Счёт пришлём на ${email}, когда закончим подбор.`,
+        note: null,
+        needsPayment: false,
       }
-    case 'invoiced': {
+    case 'invoiced':
       if (order.payment === 'paid') {
-        return {
-          kind: 'wait',
-          title: 'От вас ничего не нужно: оплата получена',
-          text: 'Передаём заказ в сборку.',
-          showInvoice: true,
-          pendingNote: note,
-        }
+        return { title: 'Оплата получена', text: 'Передаём заказ в сборку.', note: null, needsPayment: false }
       }
-      const amount = getTotalsView(order).amount
-      const invoiceNumber = order.invoice?.number ?? ''
       return {
-        kind: 'pay',
-        title: `Оплатите счёт ${invoiceNumber}`.trim(),
+        title: `Оплатите счёт №\u00a0${order.invoice?.number}`,
         text:
-          `Сумма к оплате — ${amount}. После оплаты начнём сборку заказа. ` +
-          'Банковский перевод идёт 1–3 рабочих дня, статус оплаты сменится, когда деньги поступят.',
-        showInvoice: true,
-        pendingNote: note,
+          `К оплате ${getTotal(order).amount}. Сборку начнём, когда поступит оплата. ` +
+          'Банковский перевод идёт 1–3 рабочих дня.',
+        note: pendingNote(order),
+        needsPayment: true,
       }
-    }
     case 'assembling': {
-      const lead = orderLeadTime(order)
+      const eta = longestEta(order.items)
       return {
-        kind: 'wait',
-        title: 'От вас ничего не нужно: собираем заказ',
-        text: lead
-          ? `Срок отгрузки — ${lead.text}: это самый долгий срок среди позиций.`
-          : 'Сообщим, когда заказ будет отгружен.',
-        showInvoice: true,
-        pendingNote: note,
+        title: 'Собираем заказ',
+        text: eta ? `Оплата получена. Отгрузим в течение ${eta}.` : 'Оплата получена. Сообщим, когда отгрузим заказ.',
+        note: null,
+        needsPayment: false,
       }
     }
     case 'shipped':
-      return {
-        kind: 'none',
-        title: 'От вас ничего не нужно: заказ отгружен',
-        text: 'Заказ передан в доставку.',
-        showInvoice: true,
-        pendingNote: note,
-      }
-    case 'cancelled':
-      return {
-        kind: 'none',
-        title: 'Заявка отменена',
-        text: 'Работа по заявке остановлена, оплачивать ничего не нужно.',
-        showInvoice: false,
-        pendingNote: null,
-      }
+      return { title: 'Заказ отгружен', text: 'Заказ передан в доставку.', note: null, needsPayment: false }
   }
 }
 
-/** Document title for the current state: "Заявка № 853933 — Счёт выставлен". */
 export function getDocumentTitle(order: Order): string {
   return `Заявка № ${order.number} — ${STAGE_LABELS[order.stage]}`
 }

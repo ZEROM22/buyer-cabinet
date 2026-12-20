@@ -1,15 +1,12 @@
-/** Processing track: what the company is doing with the request (docs/STATUSES.md). */
-export type ProcessingStage = 'received' | 'matching' | 'invoiced' | 'assembling' | 'shipped' | 'cancelled'
+/** What the company is doing with the request. */
+export type Stage = 'received' | 'matching' | 'invoiced' | 'assembling' | 'shipped'
 
-/** Payment track, independent from processing. */
-export type PaymentStatus = 'not_invoiced' | 'awaiting' | 'paid'
-
-/** Demo states selectable via `?state=`. */
-export type DemoState = 'received' | 'matching' | 'invoiced' | 'assembling' | 'shipped'
+/** Payment runs separately from processing. */
+export type Payment = 'not_invoiced' | 'awaiting' | 'paid'
 
 interface ItemBase {
   id: number
-  /** The item as the buyer wrote it in the request. */
+  /** The item as the buyer wrote it. */
   clientName: string
   quantity: number
   unit: string
@@ -21,7 +18,7 @@ export interface MatchedItem extends ItemBase {
   supplierSku: string
   unitPriceKopecks: number
   lineTotalKopecks: number
-  /** Free text from the accounting system, e.g. "2-3 рабочих дня после оплаты"; null when unknown. */
+  /** For example "2-3 рабочих дня после оплаты"; null if unknown. */
   shippingEta: string | null
 }
 
@@ -37,34 +34,30 @@ export interface Payer {
   kpp: string
   address: string
   email: string
-  isFictional: boolean
   note: string
 }
 
 export interface Invoice {
   number: string
   filename: string
-  isTraining: boolean
   note: string
 }
 
-/** The order exactly as it comes from order.json, validated by parseOrder. */
+/** order.json after validation. */
 export interface SourceOrder {
   number: string
-  currency: 'RUB'
-  paymentStatus: 'unpaid' | 'paid'
+  paid: boolean
   payer: Payer
   invoice: Invoice
   items: OrderItem[]
   totalKopecks: number
 }
 
-/** The order as the cabinet shows it for one demo state. */
+/** The order as the page shows it. */
 export interface Order {
   number: string
-  currency: 'RUB'
-  stage: ProcessingStage
-  payment: PaymentStatus
+  stage: Stage
+  payment: Payment
   payer: Payer
   /** null until the invoice is issued. */
   invoice: Invoice | null

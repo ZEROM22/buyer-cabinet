@@ -2,18 +2,18 @@ import type { ReactNode } from 'react'
 import styles from './Panel.module.css'
 
 interface PanelProps {
-  /** Heading id, so the section is announced by its title. */
+  /** Id of the heading inside, so screen readers announce the section by its title. */
   labelledBy: string
   tone?: 'plain' | 'action'
-  /** No inline padding: the content (a full-width table) handles its own edges. */
+  /** No side padding: for a table that runs edge to edge. */
   flush?: boolean
-  className?: string
   children: ReactNode
 }
 
-export function Panel({ labelledBy, tone = 'plain', flush, className, children }: PanelProps) {
+export function Panel({ labelledBy, tone = 'plain', flush = false, children }: PanelProps) {
+  const className = `${styles.panel} ${styles[tone]} ${flush ? styles.flush : ''}`
   return (
-    <section aria-labelledby={labelledBy} className={[styles.panel, styles[tone], flush ? styles.flush : '', className].filter(Boolean).join(' ')}>
+    <section aria-labelledby={labelledBy} className={className}>
       {children}
     </section>
   )

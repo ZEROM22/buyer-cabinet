@@ -1,35 +1,31 @@
-import { Download } from 'lucide-react'
 import { Badge } from '../../components/Badge'
 import { ButtonLink } from '../../components/ButtonLink'
+import { Icon } from '../../components/Icon'
 import { Panel } from '../../components/Panel'
 import { invoiceDownloadName, invoiceHref } from '../../data/assets'
 import type { Order } from '../../data/types'
-import { getNextAction, getPaymentView } from '../../domain/status'
-import { getTotalsView } from '../../domain/totals'
+import { PAYMENT_LABELS, PAYMENT_TONES } from '../../domain/status'
+import { getTotal } from '../../domain/totals'
 import styles from './Totals.module.css'
 
 export function Totals({ order }: { order: Order }) {
-  const view = getTotalsView(order)
-  const payment = getPaymentView(order)
-  // While payment is awaited the action block already shows the training-invoice note next to the primary button.
-  const showInvoiceNote = getNextAction(order).kind !== 'pay'
+  const total = getTotal(order)
+  // While payment is awaited, the first block already shows this note next to the main button.
+  const showInvoiceNote = order.payment !== 'awaiting'
 
   return (
-    <Panel labelledBy="totals-title">
-      <h2 id="totals-title" className={styles.label}>
-        {view.label}
+    <Panel labelledBy="total-title">
+      <h2 id="total-title" className={styles.label}>
+        {total.label}
+        {total.amount && <span className={styles.scope}>{total.scope}</span>}
       </h2>
-      {view.amount ? (
-        <p className={`${styles.amount} num`}>{view.amount}</p>
-      ) : (
-        <p className={styles.noAmount}>Сумма пока не известна</p>
-      )}
-      <p className={styles.caption}>{view.caption}</p>
+      {total.amount && <p className={`${styles.amount} num`}>{total.amount}</p>}
+      <p className={styles.muted}>{total.note}</p>
 
       <dl className={styles.payment}>
         <dt>Оплата</dt>
         <dd>
-          <Badge tone={payment.tone}>{payment.label}</Badge>
+          <Badge tone={PAYMENT_TONES[order.payment]}>{PAYMENT_LABELS[order.payment]}</Badge>
         </dd>
       </dl>
 
@@ -37,17 +33,16 @@ export function Totals({ order }: { order: Order }) {
         <div className={styles.invoice}>
           <ButtonLink
             variant="secondary"
-            block
             href={invoiceHref(order.invoice)}
             download={invoiceDownloadName(order.invoice)}
-            icon={<Download />}
+            icon={<Icon name="download" />}
           >
             Скачать счёт (PDF)
           </ButtonLink>
-          {showInvoiceNote && <p className={styles.caption}>{order.invoice.note}</p>}
+          {showInvoiceNote && <p className={styles.muted}>{order.invoice.note}</p>}
         </div>
       ) : (
-        <p className={`${styles.caption} ${styles.invoice}`}>Счёт появится здесь, когда мы подберём товары.</p>
+        <p className={`${styles.muted} ${styles.invoice}`}>Счёт появится после подбора товаров.</p>
       )}
     </Panel>
   )

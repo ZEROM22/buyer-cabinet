@@ -1,41 +1,25 @@
-import type { MatchedItem, Order } from '../data/types'
+import type { OrderItem } from '../data/types'
 
 const RANGE = /^(\d+)\s*[-–]\s*(\d+)/
-const SINGLE = /^(\d+)/
 
-/** "2-3 рабочих дня после оплаты" → "2–3 рабочих дня после оплаты" (typographic dash, words untouched). */
+/** "2-3 рабочих дня" → "2–3 рабочих дня". */
 export function formatEta(eta: string): string {
   return eta.replace(RANGE, '$1–$2')
 }
 
-/** Upper bound in days, or null when the text has no leading number. */
-export function etaMaxDays(eta: string): number | null {
-  const range = RANGE.exec(eta)
-  if (range) return Number(range[2])
-  const single = SINGLE.exec(eta)
-  return single ? Number(single[1]) : null
+/** Upper bound in days: "5-7 …" → 7, "3 …" → 3, no number → null. */
+export function maxDays(eta: string): number | null {
+  const match = /^(\d+)(?:\s*[-–]\s*(\d+))?/.exec(eta)
+  return match ? Number(match[2] ?? match[1]) : null
 }
 
-export interface OrderLeadTime {
-  /** Formatted lead time of the slowest items, e.g. "5–7 рабочих дней после оплаты". */
-  text: string
-  /** Items that define it (the slowest ones). */
-  itemIds: number[]
-}
-
-/**
- * The order ships when its slowest matched item is ready, so the order lead time is the longest item lead time.
- * Items with an unknown or unparseable lead time are ignored; null when none is known.
- */
-export function orderLeadTime(order: Pick<Order, 'items'>): OrderLeadTime | null {
-  let best: { days: number; items: MatchedItem[] } | null = null
-  for (const item of order.items) {
+/** The order ships when its slowest item is ready, so its lead time is the longest one. */
+export function longestEta(items: OrderItem[]): string | null {
+  let longest: { days: number; eta: string } | null = null
+  for (const item of items) {
     if (item.status !== 'matched' || item.shippingEta === null) continue
-    const days = etaMaxDays(item.shippingEta)
-    if (days === null) continue
-    if (best === null || days > best.days) best = { days, items: [item] }
-    else if (days === best.days) best.items.push(item)
+    const days = maxDays(item.shippingEta)
+    if (days !== null && (longest === null || days > longest.days)) longest = { days, eta: item.shippingEta }
   }
-  if (best === null) return null
-  return { text: formatEta(best.items[0].shippingEta!), itemIds: best.items.map((item) => item.id) }
+  return longest && formatEta(longest.eta)
 }

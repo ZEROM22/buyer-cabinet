@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Прототип кабинета покупателя: статус заявки, подобранные позиции, итог и счёт",
+  "description": "Customer portal page for a B2B order: stages, matched items, sum and invoice",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
@@ -16,7 +16,6 @@
   },
   "dependencies": {
     "@fontsource/golos-text": "^5.3.1",
-    "lucide-react": "^1.94.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
@@ -25,7 +24,6 @@
     "@playwright/test": "^1.66.1",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
-    "@testing-library/user-event": "^14.6.15",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",

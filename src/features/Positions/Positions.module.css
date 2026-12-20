@@ -1,14 +1,6 @@
-.head {
+.heading {
   padding-inline: var(--space-4);
   margin-bottom: var(--space-4);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-1) var(--space-6);
-}
-
-.heading {
   font-size: var(--text-l);
   line-height: var(--leading-l);
 }
@@ -18,19 +10,14 @@
   font-weight: var(--weight-regular);
 }
 
-.legend {
+.muted {
   color: var(--text-muted);
   font-size: var(--text-s);
   line-height: var(--leading-s);
-  max-width: 60ch;
 }
 
-/* The request ↔ offer pair; the ::before is the pipe-elbow connector (docs/DESIGN.md). */
-.match {
-  min-width: 0;
-}
-
-.ask {
+/* Product: the request on top, the offer below. */
+.request {
   color: var(--text-muted);
   font-size: var(--text-s);
   line-height: var(--leading-s);
@@ -44,6 +31,7 @@
   overflow-wrap: anywhere;
 }
 
+/* The elbow line that ties the offer to the request. */
 .offer::before {
   content: '';
   position: absolute;
@@ -56,153 +44,38 @@
   border-bottom-left-radius: 0.5rem;
 }
 
-.offerName {
-  font-weight: var(--weight-regular);
-}
-
 .sku {
   color: var(--text-muted);
   font-size: var(--text-s);
   white-space: nowrap;
 }
 
-.offerPending {
+.searching {
   display: flex;
   align-items: center;
   gap: var(--space-2);
   color: var(--text-muted);
 }
 
-.offerPending::before {
+.searching::before {
   border-color: var(--line);
 }
 
-.clock {
-  width: 1rem;
-  height: 1rem;
+.searching svg {
   flex: none;
 }
 
-.muted {
-  color: var(--text-muted);
-  font-size: var(--text-s);
-  line-height: var(--leading-s);
-}
-
-/* Table (≥ 960 px): below that the name column gets too narrow to read */
-.tableWrap {
-  display: none;
-}
-
-.table {
-  width: 100%;
-}
-
-.table th,
-.table td {
-  padding: var(--space-4) var(--space-3);
-  text-align: left;
-  vertical-align: top;
-}
-
-.table thead th {
-  padding-block: 0 var(--space-2);
-  color: var(--text-muted);
-  font-size: var(--text-s);
-  line-height: var(--leading-s);
-  font-weight: var(--weight-regular);
-  border-bottom: var(--border);
-  white-space: nowrap;
-}
-
-.table tbody tr + tr td {
-  border-top: var(--border);
-}
-
-.table th:first-child,
-.table td:first-child {
-  padding-left: var(--space-6);
-}
-
-.table th:last-child,
-.table td:last-child {
-  padding-right: var(--space-6);
-}
-
-.table .index {
-  width: 2.5rem;
-  color: var(--text-muted);
-}
-
-.table .number {
-  text-align: right;
-  white-space: nowrap;
-}
-
-.table td.muted.number {
-  white-space: normal;
-}
-
-.sum {
-  font-weight: var(--weight-strong);
-}
-
-.eta {
-  width: 11rem;
-  color: var(--text-muted);
-  font-size: var(--text-s);
-  line-height: var(--leading-s);
-}
-
+.pendingRow,
 .pendingRow td {
   background: var(--pending-row);
 }
 
-.table tfoot th,
-.table tfoot td {
-  border-top: 2px solid var(--ink);
-  padding-top: var(--space-4);
-  padding-bottom: 0;
-}
-
-.table .footLabel {
-  text-align: right;
-  font-weight: var(--weight-regular);
-  color: var(--text-muted);
-}
-
-.footSum {
-  font-size: var(--text-l);
-  line-height: var(--leading-l);
-  font-weight: var(--weight-strong);
-}
-
-.footNote {
-  color: var(--text-muted);
-  font-size: var(--text-s);
-  line-height: var(--leading-l);
-}
-
-/* Cards (< 960 px) */
-.cards {
-  display: grid;
-}
-
+/* Cards: phones and tablets */
 .card {
   display: grid;
   gap: var(--space-2);
   padding: var(--space-4);
   border-top: var(--border);
-}
-
-.pendingCard {
-  background: var(--pending-row);
-}
-
-.cardIndex {
-  color: var(--text-muted);
-  font-size: var(--text-s);
-  line-height: var(--leading-s);
 }
 
 .calc {
@@ -218,28 +91,96 @@
 .cardSum {
   font-size: var(--text-l);
   line-height: var(--leading-l);
-  font-weight: var(--weight-strong);
 }
 
-.cardEta {
+/* Table: 960 px and wider. Below that the name column gets too narrow. */
+.table {
+  display: none;
+  width: 100%;
+}
+
+.table th,
+.table td {
+  padding: var(--space-4) var(--space-3);
+  text-align: left;
+  vertical-align: top;
+}
+
+.table th:first-child,
+.table td:first-child {
+  padding-left: var(--space-6);
+}
+
+.table th:last-child,
+.table td:last-child {
+  padding-right: var(--space-6);
+}
+
+.table thead th {
+  padding-block: 0 var(--space-2);
+  border-bottom: var(--border);
   color: var(--text-muted);
   font-size: var(--text-s);
   line-height: var(--leading-s);
+  font-weight: var(--weight-regular);
+  white-space: nowrap;
+}
+
+.table tbody tr + tr td {
+  border-top: var(--border);
+}
+
+.table .index {
+  width: 2.5rem;
+  color: var(--text-muted);
+}
+
+.table .number {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.table td.muted {
+  width: 11rem;
+}
+
+.table td.number.muted {
+  white-space: normal;
+}
+
+.sum {
+  font-weight: var(--weight-strong);
+}
+
+.table tfoot th,
+.table tfoot td {
+  padding-top: var(--space-4);
+  padding-bottom: 0;
+  border-top: 2px solid var(--ink);
+}
+
+.table .footLabel {
+  text-align: right;
+  color: var(--text-muted);
+  font-weight: var(--weight-regular);
+}
+
+.footSum {
+  font-size: var(--text-l);
+  line-height: var(--leading-l);
+  font-weight: var(--weight-strong);
 }
 
 @media (min-width: 768px) {
-  .head {
-    padding-inline: var(--space-6);
-  }
-
+  .heading,
   .card {
     padding-inline: var(--space-6);
   }
 }
 
 @media (min-width: 960px) {
-  .tableWrap {
-    display: block;
+  .table {
+    display: table;
   }
 
   .cards {

@@ -1,39 +1,34 @@
-import { Download } from 'lucide-react'
 import { ButtonLink } from '../../components/ButtonLink'
+import { Icon } from '../../components/Icon'
 import { Panel } from '../../components/Panel'
 import { invoiceDownloadName, invoiceHref } from '../../data/assets'
 import type { Order } from '../../data/types'
-import { getNextAction } from '../../domain/status'
+import { getNextStep } from '../../domain/status'
 import styles from './NextAction.module.css'
 
-/** "What we need from you" — the first block on the page; its heading answers "do I need to act?". */
+/** The first block: what happens now and what the buyer has to do. */
 export function NextAction({ order }: { order: Order }) {
-  const action = getNextAction(order)
-  const mustAct = action.kind === 'pay'
-
+  const step = getNextStep(order)
   return (
-    <Panel labelledBy="next-action-title" tone={mustAct ? 'action' : 'plain'}>
-      <h2 id="next-action-title" className={styles.title}>
-        {action.title}
+    <Panel labelledBy="next-title" tone={step.needsPayment ? 'action' : 'plain'}>
+      <h2 id="next-title" className={styles.title}>
+        {step.title}
       </h2>
-      <p className={styles.text}>{action.text}</p>
-      {mustAct && order.invoice && (
+      <p className={styles.text}>{step.text}</p>
+      {step.needsPayment && order.invoice && (
         <div className={styles.cta}>
           <ButtonLink
             variant="primary"
-            block
             href={invoiceHref(order.invoice)}
             download={invoiceDownloadName(order.invoice)}
-            icon={<Download />}
+            icon={<Icon name="download" />}
           >
             Скачать счёт (PDF)
           </ButtonLink>
-          <p className={styles.training}>{order.invoice.note}</p>
+          <p className={styles.muted}>{order.invoice.note}</p>
         </div>
       )}
-      {action.pendingNote && (
-        <p className={`${styles.note} ${mustAct ? styles.noteOnAction : ''}`}>{action.pendingNote}</p>
-      )}
+      {step.note && <p className={styles.note}>{step.note}</p>}
     </Panel>
   )
 }

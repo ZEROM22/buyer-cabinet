@@ -6,7 +6,7 @@ export function Payer({ payer }: { payer: PayerData }) {
   return (
     <Panel labelledBy="payer-title">
       <h2 id="payer-title" className={styles.heading}>
-        Покупатель и плательщик
+        Плательщик
       </h2>
       <dl className={styles.list}>
         <dt>Организация</dt>
@@ -17,12 +17,12 @@ export function Payer({ payer }: { payer: PayerData }) {
         <dd className="num">{payer.kpp}</dd>
         <dt>Адрес</dt>
         <dd>{payer.address}</dd>
-        <dt>Эл. почта</dt>
+        <dt>E-mail</dt>
         <dd>
           <a href={`mailto:${payer.email}`}>{payer.email}</a>
         </dd>
       </dl>
-      {payer.isFictional && <p className={styles.note}>{payer.note}</p>}
+      <p className={styles.note}>{payer.note}</p>
     </Panel>
   )
 }

@@ -1,49 +1,45 @@
 import { useEffect, useRef, type MouseEvent } from 'react'
 import { DEMO_STATES } from '../../data/scenarios'
-import type { DemoState } from '../../data/types'
-import { demoStateHref } from './useDemoState'
+import type { Stage } from '../../data/types'
 import styles from './DemoSwitcher.module.css'
 
 interface DemoSwitcherProps {
-  current: DemoState
-  onSelect: (state: DemoState) => void
+  current: Stage
+  onSelect: (stage: Stage) => void
 }
 
-/**
- * Not part of the product: lets a reviewer step through the order's states. Visually separated from the cabinet.
- * Plain links keep each state shareable and openable in a new tab; a normal click switches without reloading.
- */
+/** Switches demo states. Kept apart from the cabinet: it is not part of the product. */
 export function DemoSwitcher({ current, onSelect }: DemoSwitcherProps) {
   const listRef = useRef<HTMLOListElement>(null)
 
-  // On phones the list scrolls sideways; keep the current state in view without scrolling the page.
+  // On phones the list scrolls sideways: keep the current state in view.
   useEffect(() => {
-    const list = listRef.current
-    const active = list?.querySelector<HTMLElement>('[aria-current="page"]')
-    if (!list || !active || list.scrollWidth <= list.clientWidth) return
-    list.scrollLeft = active.offsetLeft - list.offsetLeft - (list.clientWidth - active.offsetWidth) / 2
+    listRef.current
+      ?.querySelector('[aria-current]')
+      ?.scrollIntoView({ block: 'nearest', inline: 'center' })
   }, [current])
 
-  const handleClick = (event: MouseEvent<HTMLAnchorElement>, state: DemoState) => {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return
+  const handleClick = (event: MouseEvent, stage: Stage) => {
+    // Let Ctrl/Cmd+click open the link in a new tab as usual.
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
     event.preventDefault()
-    onSelect(state)
+    onSelect(stage)
   }
 
   return (
     <nav className={styles.demo} aria-labelledby="demo-title">
       <div className={styles.inner}>
         <p id="demo-title" className={styles.title}>
-          Демо: состояние заявки
+          Демо-состояние
         </p>
         <ol ref={listRef} className={styles.list}>
-          {DEMO_STATES.map(({ state, label }, index) => (
-            <li key={state}>
+          {DEMO_STATES.map(({ stage, label }, index) => (
+            <li key={stage}>
               <a
                 className={styles.link}
-                href={demoStateHref(state)}
-                aria-current={state === current ? 'page' : undefined}
-                onClick={(event) => handleClick(event, state)}
+                href={`?state=${stage}`}
+                aria-current={stage === current ? 'page' : undefined}
+                onClick={(event) => handleClick(event, stage)}
               >
                 <span className={styles.index} aria-hidden="true">
                   {index + 1}

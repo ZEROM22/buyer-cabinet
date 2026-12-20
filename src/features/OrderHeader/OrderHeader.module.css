@@ -14,13 +14,10 @@
   gap: var(--space-3) var(--space-6);
 }
 
-.title {
-  min-width: 0;
-}
-
 .number {
   font-size: var(--text-xl);
   line-height: var(--leading-xl);
+  font-variant-numeric: tabular-nums;
 }
 
 .payer {
@@ -34,13 +31,4 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
-  margin: 0;
-}
-
-.status dd {
-  margin: 0;
-}
-
-.inner :focus-visible {
-  outline-color: var(--focus-on-ink);
 }

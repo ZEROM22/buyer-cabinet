@@ -1,31 +1,22 @@
-import { useCallback, useEffect, useState } from 'react'
-import { parseDemoState } from '../../data/scenarios'
-import type { DemoState } from '../../data/types'
+import { useEffect, useState } from 'react'
+import { parseStage } from '../../data/scenarios'
+import type { Stage } from '../../data/types'
 
-function readState(): DemoState {
-  return parseDemoState(new URLSearchParams(window.location.search).get('state'))
-}
+const readStage = () => parseStage(new URLSearchParams(window.location.search).get('state'))
 
-/** The selected demo state lives in the URL (?state=…), so every state has its own shareable link. */
-export function useDemoState(): [DemoState, (next: DemoState) => void] {
-  const [state, setState] = useState<DemoState>(readState)
+/** The demo state lives in the URL (?state=…): every state has its own link, and Back works. */
+export function useDemoState(): [Stage, (stage: Stage) => void] {
+  const [stage, setStage] = useState(readStage)
 
   useEffect(() => {
-    const onPopState = () => setState(readState())
+    const onPopState = () => setStage(readStage())
     window.addEventListener('popstate', onPopState)
     return () => window.removeEventListener('popstate', onPopState)
   }, [])
 
-  const select = useCallback((next: DemoState) => {
-    const url = new URL(window.location.href)
-    url.searchParams.set('state', next)
-    window.history.pushState(null, '', url)
-    setState(next)
-  }, [])
-
-  return [state, select]
-}
-
-export function demoStateHref(state: DemoState): string {
-  return `?state=${state}`
+  const select = (next: Stage) => {
+    window.history.pushState(null, '', `?state=${next}`)
+    setStage(next)
+  }
+  return [stage, select]
 }

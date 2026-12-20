@@ -1,8 +1,16 @@
 .label {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--space-2);
   color: var(--text-muted);
   font-size: var(--text-s);
   line-height: var(--leading-s);
   font-weight: var(--weight-regular);
+}
+
+.scope {
+  font-variant-numeric: tabular-nums;
 }
 
 .amount {
@@ -12,15 +20,7 @@
   font-weight: var(--weight-strong);
 }
 
-.noAmount {
-  margin-top: var(--space-1);
-  font-size: var(--text-l);
-  line-height: var(--leading-l);
-  font-weight: var(--weight-strong);
-  color: var(--text-muted);
-}
-
-.caption {
+.muted {
   margin-top: var(--space-2);
   color: var(--text-muted);
   font-size: var(--text-s);
@@ -35,15 +35,8 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
-}
-
-.payment dt {
   color: var(--text-muted);
   font-size: var(--text-s);
-}
-
-.payment dd {
-  margin: 0;
 }
 
 .invoice {

@@ -1,4 +1,4 @@
-/* Global base: reset, typography, focus and browser surfaces. Component styles live in CSS Modules. */
+/* Reset and page-wide rules. Component styles live in CSS Modules. */
 
 *,
 *::before,
@@ -78,7 +78,7 @@ a {
   text-decoration-thickness: 1px;
 }
 
-/* Figures align in columns; Golos Text ships the tnum feature. */
+/* Digits of equal width, so numbers line up in columns. */
 .num {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;

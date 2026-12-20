@@ -10,11 +10,9 @@ import { ProgressSteps } from './features/ProgressSteps'
 import { Totals } from './features/Totals'
 import styles from './App.module.css'
 
-const REPO_URL = 'https://github.com/ZEROM22/buyer-cabinet'
-
 export function App() {
-  const [state, selectState] = useDemoState()
-  const order = getOrder(state)
+  const [stage, selectStage] = useDemoState()
+  const order = getOrder(stage)
   const title = getDocumentTitle(order)
 
   useEffect(() => {
@@ -24,13 +22,12 @@ export function App() {
   return (
     <>
       <a className={styles.skip} href="#main">
-        Перейти к заявке
+        К содержимому
       </a>
-      <DemoSwitcher current={state} onSelect={selectState} />
+      <DemoSwitcher current={stage} onSelect={selectStage} />
       <OrderHeader order={order} />
 
       <main id="main" className={styles.page} tabIndex={-1}>
-        {/* Phones reorder these blocks by importance via `order` (wrappers use display: contents). */}
         <div className={styles.primary}>
           <div className={styles.action}>
             <NextAction order={order} />
@@ -53,9 +50,8 @@ export function App() {
       </main>
 
       <footer className={styles.footer}>
-        <p>
-          Прототип кабинета покупателя на учебных данных. <a href={REPO_URL}>Исходный код на GitHub</a>
-        </p>
+        Демонстрационная версия, данные вымышлены.{' '}
+        <a href="https://github.com/ZEROM22/buyer-cabinet">Исходный код</a>
       </footer>
     </>
   )

@@ -9,17 +9,8 @@
   font-weight: var(--weight-strong);
   text-decoration: none;
   transition:
-    background-color var(--duration) var(--ease-out),
-    border-color var(--duration) var(--ease-out);
-}
-
-.icon {
-  display: inline-flex;
-}
-
-.icon svg {
-  width: 18px;
-  height: 18px;
+    background-color var(--duration),
+    border-color var(--duration);
 }
 
 .primary {
@@ -52,7 +43,7 @@
 }
 
 @media (max-width: 767px) {
-  .block {
+  .button {
     width: 100%;
   }
 }

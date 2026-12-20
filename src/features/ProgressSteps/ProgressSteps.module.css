@@ -4,7 +4,7 @@
   margin-bottom: var(--space-4);
 }
 
-/* Phone: vertical list; desktop: five columns joined by a track line. */
+/* Phone: a vertical list. Wider: five columns joined by a line. */
 .steps {
   display: grid;
   gap: 0;
@@ -48,8 +48,6 @@
 }
 
 .marker svg {
-  width: 14px;
-  height: 14px;
   stroke-width: 3;
 }
 
@@ -140,17 +138,17 @@
   gap: 3px;
 }
 
-.segMatched,
-.segPending {
+.matched,
+.pending {
   height: 0.875rem;
   border-radius: 3px;
 }
 
-.segMatched {
+.matched {
   background: var(--ink);
 }
 
-.segPending {
+.pending {
   background: var(--hatch);
   box-shadow: inset 0 0 0 1px var(--line-strong);
 }
